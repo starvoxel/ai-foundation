@@ -1,0 +1,96 @@
+name: Spike check button
+
+# THROWAWAY (docs/plans/merge-bot-check-button.md, milestone 1). Proves two things before anything is
+# built: that the merge bot's App can post a check run with a button, and that clicking it starts a
+# workflow from the default branch with the clicker's login. It merges nothing and is deleted after.
+#
+#   post: run it by hand (Actions, "Run workflow") with a PR head SHA; it posts one check run.
+#   log:  runs on a click and prints what the event carries.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Head commit SHA of a pull request to post the check run on
+        required: true
+  check_run:
+    types: [requested_action]
+
+permissions: {}
+
+jobs:
+  post:
+    name: Post the check run
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Create the App token
+        id: app
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.MERGE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MERGE_APP_PRIVATE_KEY }}
+
+      - name: Post
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          node --input-type=module -e '
+            const { GH_TOKEN, REPO, SHA } = process.env;
+            if (!/^[0-9a-f]{40}$/.test(SHA)) throw new Error("sha must be 40 hex digits");
+            const response = await fetch(`https://api.github.com/repos/${REPO}/check-runs`, {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${GH_TOKEN}`,
+                Accept: "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+              },
+              body: JSON.stringify({
+                name: "Spike Merge",
+                head_sha: SHA,
+                status: "completed",
+                conclusion: "neutral",
+                output: { title: "Spike", summary: "Click the button; nothing is merged." },
+                actions: [{ label: "Merge", description: "Spike: logs who clicked", identifier: "merge" }],
+              }),
+            });
+            const body = await response.json();
+            console.log(response.status, JSON.stringify({ id: body.id, app: body.app?.slug, message: body.message }));
+            if (!response.ok) process.exitCode = 1;
+          '
+
+  log:
+    name: Log the click
+    if: github.event_name == 'check_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Show what the event carries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SENDER: ${{ github.event.sender.login }}
+          SENDER_TYPE: ${{ github.event.sender.type }}
+          IDENTIFIER: ${{ github.event.requested_action.identifier }}
+          CHECK_RUN_ID: ${{ github.event.check_run.id }}
+          CHECK_RUN_NAME: ${{ github.event.check_run.name }}
+          HEAD_SHA: ${{ github.event.check_run.head_sha }}
+          APP_SLUG: ${{ github.event.check_run.app.slug }}
+          APP_ID: ${{ github.event.check_run.app.id }}
+          PULLS: ${{ toJSON(github.event.check_run.pull_requests.*.number) }}
+          REF: ${{ github.ref }}
+          SHA_CTX: ${{ github.sha }}
+        run: |
+          echo "sender=$SENDER type=$SENDER_TYPE identifier=$IDENTIFIER"
+          echo "check_run id=$CHECK_RUN_ID name=$CHECK_RUN_NAME head=$HEAD_SHA app=$APP_SLUG ($APP_ID) pulls=$PULLS"
+          echo "workflow ref=$REF sha=$SHA_CTX"
+          echo "permission of the sender:"
+          curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/collaborators/$SENDER/permission" | head -c 300
+          echo
