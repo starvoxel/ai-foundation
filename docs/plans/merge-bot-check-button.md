@@ -2,7 +2,7 @@
 
 | Field       | Value                             |
 | ----------- | --------------------------------- |
-| Status      | Approved                          |
+| Status      | Deferred                          |
 | Approved by | jeremysmellie@gmail.com (in chat) |
 | Created     | 2026-11-27                        |
 
@@ -75,3 +75,7 @@ Add a second way to start a merge: a **Merge** button on a check run the bot pos
 
 - Does the PR page show the button, or only the check run's page? Milestone 1.
 - Can a user with only read access click it? Milestone 1; the handler checks write access regardless.
+
+## Outcome
+
+Stopped after milestone 1, by the human. The spike showed that the App can post a check run with a button once its installation has Checks set to read and write (a permission change is a request that each installation must accept, or the token gets a 403). On the PR the check run appears only in the Checks tab, and its button shows only after the specific run is selected: the conversation page and the merge box show no button. That is too many steps to beat typing `/merge`, so the plan is Deferred rather than built. The click itself was never tried, so it is unknown whether Actions can trigger on `check_run: requested_action`, and whether a read-only user can click. The spike workflow was removed; `/merge` is unchanged.
