@@ -1,6 +1,6 @@
 ---
 name: 'review-severity'
-version: '0.3.0'
+version: '0.3.1'
 description: 'Shared severity taxonomy, blocking rule, and report template used by any domain-specific review skill.'
 ---
 
@@ -66,7 +66,7 @@ across the whole report, in that order, and prefix it with the finding's severit
 - **Category** — every finding names the Coverage dimension(s) it falls under, comma-separated when it spans more than one. A finding's ID appears in the Coverage row of every dimension it names.
 - **Acceptance Criteria** — include only when criteria were supplied; one row per criterion, `Met` or `Unmet`. An `Unmet` criterion also needs a finding.
 - **Prior Findings** — include only when Iteration is above 1; one row per finding in the prior report, `Resolved`, `Not resolved`, or `Regressed`. A finding that is not `Resolved` is reported again as a current finding, so it is counted in Outcome.
-- Omit a conditional section entirely rather than leaving an empty heading — the whole report is posted as one PR review, so an empty section is noise.
+- Omit a conditional section entirely rather than leaving an empty heading — the whole report is delivered as one unit (a PR review once a PR exists, otherwise the reviewer's reply), so an empty section is noise.
 
 ### Step 5 — Never expand scope
 
