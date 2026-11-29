@@ -43,6 +43,17 @@ All agents, in every repository.
 
 ---
 
+### Rule: One Stacked PR per Plan Milestone, Reviewed Before It Opens
+
+- Open one PR per plan milestone, stacked on the PR it depends on: open it against that branch (against `main` when it depends on none), and retarget it to `main` when the base merges
+- The independent review runs before the PR is opened, not after
+
+**Rationale:** Milestone-sized PRs stay reviewable in one pass, and a review that finds problems before the PR exists keeps red review rounds out of the human's queue.
+
+**Exceptions:** Work with no plan is one PR. The review itself is never skipped (oversight level `none` included).
+
+---
+
 ### Rule: Label a PR With Its Version Bump
 
 - When a repository gates merges on a version label (the `/merge` bot's `bump:patch`, `bump:minor` or `bump:major`), add exactly one to every PR that changes shipped content, when you open it. A PR that changes none needs no label
@@ -103,4 +114,4 @@ All agents, in every repository.
 
 ## Enforcement
 
-Non-atomic or batched commits are LOW. Raw `git`/`gh` or a supplied identity is HIGH; an echoed token is CRITICAL. A direct push to `main`, an agent merge outside the merge bot's `/merge` path, a history rewrite, bypassed CI, or an abandoned red PR is HIGH. A PR that changes shipped content with no bump label, or a hand-edited version, is MEDIUM. Raising warnings in the session is not checkable at PR review, since reviewers cannot see the session; it relies on the human in the session noticing an omission. Large work without a committed `Approved` plan stops until the approval commit exists, unless oversight is `none`.
+Non-atomic or batched commits are LOW. Raw `git`/`gh` or a supplied identity is HIGH; an echoed token is CRITICAL. A direct push to `main`, an agent merge outside the merge bot's `/merge` path, a history rewrite, bypassed CI, or an abandoned red PR is HIGH. A PR opened before the independent review, or one milestone's work split or merged across PRs against the stacking rule, is MEDIUM. A PR that changes shipped content with no bump label, or a hand-edited version, is MEDIUM. Raising warnings in the session is not checkable at PR review, since reviewers cannot see the session; it relies on the human in the session noticing an omission. Large work without a committed `Approved` plan stops until the approval commit exists, unless oversight is `none`.
