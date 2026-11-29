@@ -79,7 +79,7 @@ bundles:
       - path: .claude/skills/pr-stewardship/SKILL.md
         hash: sha256:d4672ac53f11572873dbe10793478a87625f7eb226c460cd6d5744e452db06e2
       - path: .claude/skills/review-severity/SKILL.md
-        hash: sha256:c161f349247beca19689b10bb93689fcddd06433faf52ef238484ba6f45ac5de
+        hash: sha256:fd2ff5cb5e8cd950fe228038dd32ce82bd2c88f9dd1e885b790a2ca43d701b55
       - path: .claude/skills/review-severity/reference/template.md
         hash: sha256:b6cb1e9955531159c56ca1cb036ddc34987d38721668f4a8ebdde5620b62b1e5
       - path: .claude/skills/findings/SKILL.md
@@ -121,7 +121,7 @@ bundles:
       skills/subagent-prompting/SKILL.md: sha256:9020e2cd4e33e4200d940c5d1da3b6932717a54afe3a01de8af697b3d5c0fde8
       skills/subagent-prompting/reference/briefs.md: sha256:38c9dea5aba8c65b0b8df4cd6459cb1c0a007df6ee2df6ec52f1d4290cfc6a4f
       skills/pr-stewardship/SKILL.md: sha256:d4672ac53f11572873dbe10793478a87625f7eb226c460cd6d5744e452db06e2
-      skills/review-severity/SKILL.md: sha256:c161f349247beca19689b10bb93689fcddd06433faf52ef238484ba6f45ac5de
+      skills/review-severity/SKILL.md: sha256:fd2ff5cb5e8cd950fe228038dd32ce82bd2c88f9dd1e885b790a2ca43d701b55
       skills/review-severity/reference/template.md: sha256:b6cb1e9955531159c56ca1cb036ddc34987d38721668f4a8ebdde5620b62b1e5
       skills/findings/SKILL.md: sha256:a38028803600674fa23da196c6ead139c91350ee72b738c0a34bebc5f062460c
       skills/findings/scripts/findings.js: sha256:438de965b288e159a3743487ed7ab2c0463c8d5d29e631d0835a9527061ddeb3
