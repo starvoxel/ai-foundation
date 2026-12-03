@@ -67,7 +67,7 @@ jobs:
       # by repository and pinned to a release.
       - name: Update AIF bundles
         id: bundles
-        uses: starvoxel/ai-foundation/.github/actions/bundles@de134ebd32cb0d544cdd8955cd5a0eec1acafbe6 # v0.4.0
+        uses: starvoxel/ai-foundation/.github/actions/bundles@8801cf28a8a68507d329aec6b77874535f36445f # v0.6.1
         with:
           mode: update
 
