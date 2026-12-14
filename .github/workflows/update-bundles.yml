@@ -59,7 +59,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ inputs.node-version }}
 
@@ -67,7 +67,7 @@ jobs:
       # by repository and pinned to a release.
       - name: Update AIF bundles
         id: bundles
-        uses: starvoxel/ai-foundation/.github/actions/bundles@8801cf28a8a68507d329aec6b77874535f36445f # v0.6.1
+        uses: starvoxel/ai-foundation/.github/actions/bundles@5450d27173bba8ceb6a0cd148f59ddd24278c330 # v0.10.0
         with:
           mode: update
 
