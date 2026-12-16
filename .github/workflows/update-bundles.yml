@@ -65,6 +65,8 @@ jobs:
         with:
           node-version: ${{ inputs.node-version }}
 
+      # job.workflow_repository and job.workflow_sha name the called workflow's own repository and
+      # commit (github.workflow_sha is the caller's): https://docs.github.com/en/actions/reference/workflows-and-actions/contexts
       # ai-foundation at the commit this workflow file came from, inside the workspace so its
       # bundles action can be used by a local path. It is untracked and never committed: the
       # update PR adds named paths only.
