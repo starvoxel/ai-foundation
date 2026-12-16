@@ -11,8 +11,10 @@ name: Update AIF bundles
 # GITHUB_TOKEN would not start the caller's required checks, so a Bitwarden-held token is used.
 #
 # Security notes:
-#  - Every action is pinned to a full commit SHA with its release in a comment. The bundles action
-#    is this repository's own, pinned to a release; Dependabot bumps the pin.
+#  - Every third-party action is pinned to a full commit SHA with its release in a comment.
+#  - aif itself is not pinned in this file. It is checked out at the SHA this workflow was loaded
+#    from (job.workflow_sha), so the update always runs the release the caller pinned, the same
+#    one the CI drift check runs. A pin to a release inside that release always lags it.
 #  - The token is fetched after the bundles action, which runs npm ci, so no dependency code sees it.
 #  - Checkout keeps no credentials; git gets the token for the pushes only.
 on:
@@ -63,11 +65,20 @@ jobs:
         with:
           node-version: ${{ inputs.node-version }}
 
-      # A local `./` path here would resolve in the caller's checkout, so the action is referenced
-      # by repository and pinned to a release.
+      # ai-foundation at the commit this workflow file came from, inside the workspace so its
+      # bundles action can be used by a local path. It is untracked and never committed: the
+      # update PR adds named paths only.
+      - name: Check out ai-foundation at this workflow's own commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .aif-src
+          persist-credentials: false
+
       - name: Update AIF bundles
         id: bundles
-        uses: starvoxel/ai-foundation/.github/actions/bundles@5450d27173bba8ceb6a0cd148f59ddd24278c330 # v0.10.0
+        uses: ./.aif-src/.github/actions/bundles
         with:
           mode: update
 

@@ -9,8 +9,9 @@
 /**
  * Plan: aif-project-integrations (Milestone 1). The reusable update workflow runs in other
  * repositories with a Bitwarden-held token, so it must be callable, take its token as an explicit
- * secret and input, hold the least permissions, and pin every action to a full commit SHA with
- * the release in a comment.
+ * secret and input, hold the least permissions, and pin every third-party action to a full commit
+ * SHA with the release in a comment. aif itself is never pinned inside the workflow: it is checked
+ * out at the workflow's own commit, so the update runs the same release as the CI drift check.
  */
 
 import { describe, it } from 'node:test';
@@ -26,6 +27,12 @@ const FILE = resolve(import.meta.dirname, '../../.github/workflows/update-bundle
 const text = readFileSync(FILE, 'utf8');
 const workflow = YAML.parse(text);
 const steps = Object.values(workflow.jobs).flatMap((job) => job.steps);
+const read = (/** @type {string} */ relative) =>
+  readFileSync(resolve(import.meta.dirname, '../..', relative), 'utf8');
+
+/** Where the workflow puts its own checkout of ai-foundation, inside the caller's workspace. */
+const AIF_SRC = '.aif-src';
+const isLocal = (/** @type {{ uses?: string }} */ step) => String(step.uses ?? '').startsWith('./');
 
 describe('.github/workflows/update-bundles.yml', () => {
   it('is callable and takes the token as an explicit input and secret', () => {
@@ -51,8 +58,8 @@ describe('.github/workflows/update-bundles.yml', () => {
     }
   });
 
-  it('pins every action to a full commit SHA with a release comment', () => {
-    const used = steps.filter((step) => 'uses' in step);
+  it('pins every remote action to a full commit SHA with a release comment', () => {
+    const used = steps.filter((step) => 'uses' in step && !isLocal(step));
     assert.ok(used.length > 0);
     for (const step of used) {
       assert.match(step.uses, /^[^@]+@[0-9a-f]{40}$/, `unpinned: ${step.uses}`);
@@ -62,10 +69,62 @@ describe('.github/workflows/update-bundles.yml', () => {
     }
   });
 
-  it('does not use a local path, which would resolve in the caller repository', () => {
+  it('never pins ai-foundation inside itself, which would always lag its own release', () => {
     for (const step of steps) {
-      assert.ok(!String(step.uses ?? '').startsWith('./'), `local action in "${step.name}"`);
+      assert.doesNotMatch(
+        String(step.uses ?? ''),
+        /^starvoxel\/ai-foundation\//,
+        `self-pin in "${step.name}"`,
+      );
     }
+  });
+
+  it("checks out ai-foundation at the workflow's own commit", () => {
+    const checkout = steps.find((step) => step.with?.path === AIF_SRC);
+    assert.ok(checkout, `a checkout into ${AIF_SRC} is required`);
+    assert.match(String(checkout.uses), /^actions\/checkout@/);
+    assert.equal(checkout.with.repository, '${{ job.workflow_repository }}');
+    assert.equal(checkout.with.ref, '${{ job.workflow_sha }}');
+    assert.equal(checkout.with['persist-credentials'], false);
+  });
+
+  it('runs the update through the bundles action of that checkout, after the checkout', () => {
+    const checkoutAt = steps.findIndex((step) => step.with?.path === AIF_SRC);
+    const bundles = steps.findIndex((step) => step.id === 'bundles');
+    assert.ok(
+      checkoutAt >= 0 && bundles > checkoutAt,
+      'bundles must follow the ai-foundation checkout',
+    );
+    assert.equal(steps[bundles].uses, `./${AIF_SRC}/.github/actions/bundles`);
+    assert.equal(steps[bundles].with.mode, 'update');
+    for (const step of steps.filter(isLocal)) {
+      assert.ok(
+        step.uses.startsWith(`./${AIF_SRC}/`),
+        `local action outside ${AIF_SRC}: ${step.uses}`,
+      );
+    }
+  });
+
+  it('runs the same aif for the update as the CI drift check', () => {
+    // The update and the check differ only in `mode`: both derive the aif root from the action's
+    // own path, so the version is whatever the action was loaded from. A path that named another
+    // checkout, or a pinned release, would let the two drift apart.
+    const rootOf = (/** @type {string} */ file) =>
+      read(file).match(/AIF_ROOT="\$\(cd "\$ACTION_PATH\/\.\.\/\.\.\/\.\." && pwd\)"/g) ?? [];
+    for (const action of ['bundles', 'checks']) {
+      const file = `.github/actions/${action}/action.yml`;
+      const runs = read(file).match(/bin\/aif\.js/g) ?? [];
+      assert.ok(runs.length > 0, `${file} must run aif`);
+      assert.ok(
+        rootOf(file).length >= runs.length,
+        `${file} must derive AIF_ROOT from its own path`,
+      );
+      assert.doesNotMatch(read(file), /starvoxel\/ai-foundation@|npx aif|npm (i|install) .*aif/);
+    }
+    const bundles = read('.github/actions/bundles/action.yml');
+    assert.match(bundles, /bin\/aif\.js" install --scope project --check/);
+    assert.match(bundles, /bin\/aif\.js" install --scope project --update/);
+    assert.match(bundles, /\.github\/scripts\/harness-changes\.mjs/);
   });
 
   it('keeps no checkout credentials and never inlines the token into a script', () => {
