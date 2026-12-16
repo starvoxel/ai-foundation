@@ -2,7 +2,8 @@ name: AIF bundle update
 
 # Refreshes the committed ai-foundation install and replaces the one open update pull request with
 # a fresh one when anything changed. Installed by `aif install -I update`; the logic is
-# ai-foundation's reusable workflow, whose pin below is bumped by Dependabot.
+# ai-foundation's reusable workflow, whose pin below is bumped by Dependabot. The update runs the
+# aif of that pinned release, the same one the CI drift check runs.
 #
 # Set in the repository's Actions settings: the secret BWS_ACCESS_TOKEN (a Bitwarden Secrets Manager
 # machine account that can read only one secret) and the variables AIF_UPDATE_TOKEN_SECRET_ID (the
