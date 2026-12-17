@@ -1,6 +1,6 @@
 ---
 name: 'pr-stewardship'
-version: '1.0.1'
+version: '1.0.2'
 description: 'Drives an open pull request to a green, mergeable state — checking merge conflicts, CI, and review feedback on each pass, and fixing or reporting what blocks it.'
 ---
 
