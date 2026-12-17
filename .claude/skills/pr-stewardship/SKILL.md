@@ -40,7 +40,7 @@ If any check on the head commit is red:
 
 1. Rule out a failure that is not this PR's: it reproduces on an unmodified rerun, or the base is red too. For a known base failure with an available fix, port that fix and push.
 2. Otherwise root-cause and fix it when it is in code this PR touches or breaks.
-3. Never skip, disable, or quarantine a test. Never push an empty commit or close and reopen the PR to force a rerun unless the human explicitly tells you to in this session. When one is the only way to start CI on the current head, ask the human and say so; never do it unprompted.
+3. Never skip, disable, or quarantine a test. Never push an empty commit or close and reopen the PR to force a rerun unless the human explicitly tells you to in this session. If that is the only way to start CI on the current head, ask the human and give that reason; their reply is the instruction.
 4. If you cannot fix it, post one comment on the PR saying what fails, why, and what you need.
 
 ### Step 4 — Review feedback
