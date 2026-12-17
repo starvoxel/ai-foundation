@@ -267,7 +267,8 @@ async function waitForMergeable(api, repo, number, sleep, log) {
 
 /**
  * Merge a PR that sits in a stack through GitHub's asynchronous merge endpoint, pinned to `head`, and
- * poll until it settles. GitHub merges every PR below it in the stack first. The endpoint is not in the
+ * poll until it settles. Only the bottom PR of a stack reaches this: the gate refuses a PR with another
+ * open PR below it. The endpoint is not in the
  * usual client libraries; its request and result shapes come from user reports, so an unexpected
  * result is an error rather than a guess. `bypass_rules` is what lets the bot, a ruleset bypass actor,
  * merge a head whose last commits carry no checks.
@@ -470,6 +471,26 @@ async function findTestedHead(api, repo, headSha, branch, defaultBranch) {
 }
 
 /**
+ * The open PR below this one in a stack: the one whose head is this PR's base branch. Looked up only
+ * for a PR that does not target the default branch, so the refusal can name it. Reads only.
+ * @param {(method: string, path: string, body?: unknown) => Promise<any>} api
+ * @param {string} repo
+ * @param {any} pull - This PR
+ * @param {string} defaultBranch
+ * @returns {Promise<number|null>} The lower PR's number, or null when there is none
+ */
+async function findBasePull(api, repo, pull, defaultBranch) {
+  const baseRef = pull.base?.ref;
+  if (!baseRef || baseRef === defaultBranch) return null;
+  const owner = repo.split('/')[0];
+  const below = await api(
+    'GET',
+    `/repos/${repo}/pulls?state=open&head=${encodeURIComponent(`${owner}:${baseRef}`)}`,
+  );
+  return Array.isArray(below) && below.length > 0 ? (below[0].number ?? null) : null;
+}
+
+/**
  * Read everything the gate needs about a PR from the API and decide. Reads only; never writes.
  * @param {(method: string, path: string, body?: unknown) => Promise<any>} api
  * @param {string} repo
@@ -492,6 +513,7 @@ async function gather(api, repo, number, sleep, versionPaths) {
     compareWith(headSha),
     readPackageJson(api, repo, defaultBranch),
   ]);
+  const baseBranchPr = await findBasePull(api, repo, pull, defaultBranch);
   const testedComparison = testedSha === headSha ? comparison : await compareWith(testedSha);
   const [mergeBaseJson, headJson] = await Promise.all([
     readPackageJson(api, repo, testedComparison.merge_base_commit.sha),
@@ -506,6 +528,7 @@ async function gather(api, repo, number, sleep, versionPaths) {
     mergeBaseJson,
     headJson,
     defaultBranch,
+    baseBranchPr,
   });
   const mainVersion = JSON.parse(mainJson ?? '{}').version ?? '';
   const decision = decideMerge({

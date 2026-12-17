@@ -95,6 +95,8 @@ Parallel PRs pick colliding or leapfrogging `package.json` versions because each
 
 - A retry after a merge that failed part-way is gated on the commit beneath the bot's own `[skip ci]` commits, each verified as the bot's (author, exact message, version-only diff or an update from `main`), so the user need not push a commit to get CI on a head the bot made (human, 2026-11-25).
 
+- Stacks merge bottom-up, one `/merge` per PR, so each keeps its own gate, label and version commit. A PR whose base is another open PR is refused with the number of the PR to merge first; once the lower PR merges, GitHub rebases and retargets the rest, and the next can be merged (human, 2026-12-17; GitHub's stack semantics are from search summaries, not confirmed against its docs: `docs/research/github-stacked-pr-merging.md`).
+
 ## Open questions
 
 - The App's own check runs: if a required check is an Actions job, does the ruleset accept bypass-merge of a head with a bot commit and no check results? Test in milestone 3; the research could not confirm it.

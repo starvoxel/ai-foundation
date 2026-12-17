@@ -226,6 +226,18 @@ describe('evaluateGate', () => {
     assert.deepEqual(gate.reasons, ['base-not-main']);
   });
 
+  it('names the PR below a stacked PR so it can be merged first', () => {
+    const base = gateInput();
+    const gate = evaluateGate({
+      ...gateInput({ pr: { ...base.pr, baseRef: 'feature-x' } }),
+      baseBranchPr: 12,
+    });
+    assert.deepEqual(gate.reasons, ['stacked-above:12']);
+    assert.deepEqual(describeRefusal(gate.reasons), [
+      'This PR is stacked on #12. Merge #12 first, then comment `/merge` here.',
+    ]);
+  });
+
   it('refuses a Dependabot PR', () => {
     const base = gateInput();
     const gate = evaluateGate(gateInput({ pr: { ...base.pr, authorLogin: 'dependabot[bot]' } }));
@@ -643,6 +655,7 @@ describe('toGateInput', () => {
         labels: ['bump:minor'],
       },
       defaultBranch: 'main',
+      baseBranchPr: null,
       changedPaths: ['lib/x.js'],
       requiredChecks: ['Validate'],
       checks: [{ name: 'Validate', status: 'completed', conclusion: 'success' }],
