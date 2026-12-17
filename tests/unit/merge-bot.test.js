@@ -191,6 +191,23 @@ describe('run', () => {
     assert.match(body, /Not all checks have finished\. Try again once all are done\./);
   });
 
+  it('tells a stacked PR which PR below it to merge first', async () => {
+    const { api, calls } = fakeApi({
+      'GET /repos/o/r/pulls/7': {
+        state: 'open',
+        draft: false,
+        mergeable: true,
+        head: { sha: 'abc', ref: 'feat/b', repo: { full_name: REPO } },
+        base: { ref: 'feat/a', repo: { full_name: REPO, default_branch: 'main' } },
+        user: { login: 'jo' },
+        labels: [{ name: 'bump:patch' }],
+      },
+      'GET /repos/o/r/pulls?state=open&head=o%3Afeat%2Fa': [{ number: 6 }],
+    });
+    assert.equal(await run({ env: env(), api, log: quiet }), 'refused');
+    assert.match(posted(calls)[0].body.body, /stacked on #6\. Merge #6 first/);
+  });
+
   it('refuses when the required checks cannot be determined', async () => {
     const { api, calls } = fakeApi({ 'GET /repos/o/r/rules/branches/main': [] });
     assert.equal(await run({ env: env(), api, log: quiet }), 'refused');

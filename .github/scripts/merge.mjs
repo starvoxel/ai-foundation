@@ -464,6 +464,26 @@ async function findTestedHead(api, repo, headSha, branch, defaultBranch) {
 }
 
 /**
+ * The open PR below this one in a stack: the one whose head is this PR's base branch. Looked up only
+ * for a PR that does not target the default branch, so the refusal can name it. Reads only.
+ * @param {(method: string, path: string, body?: unknown) => Promise<any>} api
+ * @param {string} repo
+ * @param {any} pull - This PR
+ * @param {string} defaultBranch
+ * @returns {Promise<number|null>} The lower PR's number, or null when there is none
+ */
+async function findBasePull(api, repo, pull, defaultBranch) {
+  const baseRef = pull.base?.ref;
+  if (!baseRef || baseRef === defaultBranch) return null;
+  const owner = repo.split('/')[0];
+  const below = await api(
+    'GET',
+    `/repos/${repo}/pulls?state=open&head=${encodeURIComponent(`${owner}:${baseRef}`)}`,
+  );
+  return Array.isArray(below) && below.length > 0 ? (below[0].number ?? null) : null;
+}
+
+/**
  * Read everything the gate needs about a PR from the API and decide. Reads only; never writes.
  * @param {(method: string, path: string, body?: unknown) => Promise<any>} api
  * @param {string} repo
@@ -486,6 +506,7 @@ async function gather(api, repo, number, sleep, versionPaths) {
     compareWith(headSha),
     readPackageJson(api, repo, defaultBranch),
   ]);
+  const baseBranchPr = await findBasePull(api, repo, pull, defaultBranch);
   const testedComparison = testedSha === headSha ? comparison : await compareWith(testedSha);
   const [mergeBaseJson, headJson] = await Promise.all([
     readPackageJson(api, repo, testedComparison.merge_base_commit.sha),
@@ -500,6 +521,7 @@ async function gather(api, repo, number, sleep, versionPaths) {
     mergeBaseJson,
     headJson,
     defaultBranch,
+    baseBranchPr,
   });
   const mainVersion = JSON.parse(mainJson ?? '{}').version ?? '';
   const decision = decideMerge({

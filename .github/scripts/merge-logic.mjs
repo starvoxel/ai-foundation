@@ -41,6 +41,8 @@ export const REFUSALS = {
   draft: 'The PR is a draft. Mark it ready for review and try again.',
   fork: 'PRs from forks cannot be merged this way.',
   'base-not-main': 'The PR does not target `main`. Retarget it and try again.',
+  // Carries the blocking PR's number as `stacked-above:<n>`; see describeRefusal.
+  'stacked-above': 'This PR is stacked on another. Merge the PR below it first.',
   dependabot: 'Dependabot PRs are merged by their own workflow.',
   'not-mergeable': 'GitHub says the PR is not mergeable. Resolve any conflicts and try again.',
   'label-missing': 'Add a `bump:patch`, `bump:minor` or `bump:major` label and try again.',
@@ -213,6 +215,8 @@ function checkReasons(requiredChecks, checks) {
  * @property {string[]} requiredChecks - Names of the required checks
  * @property {Array<{ name: string, status: string, conclusion: string|null }>} checks - Check runs on the head commit
  * @property {{ mergeBase?: string, head?: string }} versions - `package.json` version at the merge base and at the PR head
+ * @property {number|null} [baseBranchPr] - Number of the open PR whose head is this PR's base branch, i.e.
+ *   the PR below it in a stack; null or absent when there is none
  * @property {string[]} [dependabotLogins] - Author logins treated as Dependabot
  * @property {string[]} [versionPaths] - Directories whose changes need a `bump:*` label and a version
  *   commit; ai-foundation's by default, empty when the project has no versioned releases
@@ -232,7 +236,10 @@ export function evaluateGate(input) {
   if (pr.state !== 'open') reasons.push('not-open');
   if (pr.draft) reasons.push('draft');
   if (pr.headRepo !== pr.baseRepo) reasons.push('fork');
-  if (pr.baseRef !== defaultBranch) reasons.push('base-not-main');
+  if (pr.baseRef !== defaultBranch) {
+    // A stacked PR is merged bottom-up, one `/merge` each: the PR below carries its own gate and version.
+    reasons.push(input.baseBranchPr ? `stacked-above:${input.baseBranchPr}` : 'base-not-main');
+  }
   if (dependabotLogins.includes(pr.authorLogin)) reasons.push('dependabot');
   if (pr.mergeable !== true) reasons.push('not-mergeable');
   const versioned = versionPaths.length > 0;
@@ -290,7 +297,19 @@ export function decideMerge(input) {
  * @returns {string[]}
  */
 export function describeRefusal(reasons) {
-  return [...new Set(reasons.map((code) => REFUSALS[code] ?? code))];
+  return [...new Set(reasons.map(describeReason))];
+}
+
+/**
+ * The line for one reason code. `stacked-above:<n>` names the PR to merge first. Pure.
+ * @param {string} code
+ * @returns {string}
+ */
+function describeReason(code) {
+  const below = /^stacked-above:(\d+)$/.exec(code);
+  if (below)
+    return `This PR is stacked on #${below[1]}. Merge #${below[1]} first, then comment \`/merge\` here.`;
+  return REFUSALS[code] ?? code;
 }
 
 /**
@@ -387,7 +406,8 @@ export function requiredChecksFromRules(rules) {
 /**
  * Build the gate input from GitHub API payloads. Pure.
  * @param {{ pull: any, files: Array<{ filename: string }>, checkRuns: any[], requiredChecks: string[],
- *   mergeBaseJson: string|null, headJson: string|null, defaultBranch: string }} data
+ *   mergeBaseJson: string|null, headJson: string|null, defaultBranch: string,
+ *   baseBranchPr?: number|null }} data
  * @returns {GateInput}
  */
 export function toGateInput({
@@ -398,8 +418,10 @@ export function toGateInput({
   mergeBaseJson,
   headJson,
   defaultBranch,
+  baseBranchPr = null,
 }) {
   return {
+    baseBranchPr,
     pr: {
       state: pull.state,
       draft: Boolean(pull.draft),
