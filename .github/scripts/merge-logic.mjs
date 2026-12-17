@@ -81,17 +81,39 @@ export function isWaitingOnly(reasons) {
 }
 
 /**
+ * Whether a queued request should keep waiting: checks are running or have not started yet, and nothing
+ * else is wrong. Unlike {@link isWaitingOnly}, missing checks alone count, since right after the bot
+ * updates the branch CI may not have created its checks yet. A CI that never starts is ended by the
+ * timeout. Pure.
+ * @param {string[]} reasons - Refusal reason codes
+ * @returns {boolean}
+ */
+export function isStillWaiting(reasons) {
+  return (
+    reasons.length > 0 &&
+    reasons.every((code) => code === 'check-pending' || code === 'check-missing')
+  );
+}
+
+/**
  * The comment that records a waiting `/merge`: who asked, for which head, and when. The hidden marker is
  * what the wake-up run trusts, together with the label. Pure.
- * @param {{ login: string, sha: string, at: number }} request - `at` is epoch milliseconds
+ * @param {{ login: string, sha: string, at: number, updated?: boolean }} request - `at` is epoch
+ *   milliseconds; `updated` is true when the bot just merged `main` into the branch, so the checks on
+ *   the new head are still to come
  * @returns {string}
  */
-export function renderQueued({ login, sha, at }) {
-  return [
-    '**Waiting for checks**',
-    `Will merge when they pass, for up to 4 hours. Remove the \`${QUEUE_LABEL}\` label to cancel.`,
-    `<!-- merge-queued login=${login} sha=${sha} at=${at} -->`,
-  ].join('\n');
+export function renderQueued({ login, sha, at, updated = false }) {
+  const lines = updated
+    ? [
+        '**Branch updated**',
+        `Merged \`main\` into the branch so checks run on the new commit. Will merge when they pass, for up to 4 hours. Remove the \`${QUEUE_LABEL}\` label to cancel.`,
+      ]
+    : [
+        '**Waiting for checks**',
+        `Will merge when they pass, for up to 4 hours. Remove the \`${QUEUE_LABEL}\` label to cancel.`,
+      ];
+  return [...lines, `<!-- merge-queued login=${login} sha=${sha} at=${at} -->`].join('\n');
 }
 
 /**
@@ -448,7 +470,11 @@ function changeLines({ bump, updatedBranch, versioned }, done) {
   // A project without versioned releases has no version to report.
   const lines = versioned === false ? [] : [version];
   if (updatedBranch)
-    lines.push(done ? '`main` merged to branch' : '`main` would be merged to branch');
+    lines.push(
+      done
+        ? '`main` merged to branch'
+        : '`main` would be merged to branch, then the merge waits for checks on the new commit',
+    );
   return lines;
 }
 
@@ -511,18 +537,30 @@ export function renderDryRun(decision) {
 }
 
 /**
- * Message for the commit that merges the default branch into a PR branch. `[skip ci]` keeps the
- * runners idle: the bot has already verified the PR and merges it straight after. Pure.
+ * Message for the commit that merges the default branch into a PR branch. It has no `[skip ci]`: the
+ * `pull_request` `synchronize` event must start CI on the new head, because the required checks are
+ * missing on a head without runs and GitHub refuses to merge it. The bot waits for those checks. Pure.
  * @param {string} branch - The PR branch
  * @param {string} defaultBranch - The branch merged into it
  * @returns {string}
  */
 export function updateCommitMessage(branch, defaultBranch) {
-  return `Merge ${defaultBranch} into ${branch} [skip ci]`;
+  return `Merge ${defaultBranch} into ${branch}`;
 }
 
 /**
- * Message for the bot's version commit. See {@link updateCommitMessage} for `[skip ci]`. Pure.
+ * The message earlier bot versions gave the update commit; it carries no checks of its own. Pure.
+ * @param {string} branch - The PR branch
+ * @param {string} defaultBranch - The branch merged into it
+ * @returns {string}
+ */
+function legacyUpdateCommitMessage(branch, defaultBranch) {
+  return `${updateCommitMessage(branch, defaultBranch)} [skip ci]`;
+}
+
+/**
+ * Message for the bot's version commit. It skips CI: the bot merges straight after, and the version
+ * files cannot change what the checks verified. Pure.
  * @param {string} version - Plain `x.y.z`
  * @returns {string}
  */
@@ -545,10 +583,11 @@ export function firstParentIs(parents, sha) {
 export const BOT_COMMIT_MAX = 4;
 
 /**
- * Whether a commit is one the merge bot makes: authored by a bot account, with the bot's exact message,
- * and the shape it always has (the update merges two parents, the version commit changes only the
- * version files on one parent). A failed merge leaves such commits on top of a head whose checks ran,
- * and they carry no checks of their own. Pure.
+ * Whether a commit is one the merge bot makes without CI: authored by a bot account, with the bot's exact
+ * message, and the shape it always has (the update merges two parents, the version commit changes only
+ * the version files on one parent). A failed merge leaves such commits on top of a head whose checks
+ * ran, and they carry no checks of their own. The current update commit runs CI, so it is not one: only
+ * the `[skip ci]` update of earlier bot versions is. Pure.
  * @param {{ message: string, authorLogin: string, parents: string[], files: string[] }} commit
  * @param {string} branch - The PR branch
  * @param {string} defaultBranch - The branch the bot merges into it
@@ -557,7 +596,7 @@ export const BOT_COMMIT_MAX = 4;
 export function classifyBotCommit(commit, branch, defaultBranch) {
   if (!commit.authorLogin.endsWith('[bot]')) return null;
   const subject = commit.message.split('\n')[0];
-  if (subject === updateCommitMessage(branch, defaultBranch) && commit.parents.length === 2) {
+  if (subject === legacyUpdateCommitMessage(branch, defaultBranch) && commit.parents.length === 2) {
     return 'update';
   }
   if (
