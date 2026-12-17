@@ -1,6 +1,6 @@
 # GitHub Stacked PRs: merge semantics and options for the `/merge` bot (as of 2026-12-17)
 
-Path from the dispatcher's brief; no shell, `aif` not run. Evidence is search-result summaries of GitHub's own pages: every `docs.github.com`, `github.github.com` and `github.blog` fetch failed (host not resolvable; those hosts must be allowed in the session network settings for a primary-source read). Nothing below was read on the page itself, so exact wording, field names and payloads are UNVERIFIED unless stated. No fetched content tried to instruct me.
+Path from the dispatcher's brief; no shell, `aif` not run. Evidence is search-result summaries of GitHub's own pages: every `docs.github.com`, `github.github.com` and `github.blog` fetch failed (host not resolvable; those hosts must be allowed in the session network settings for a primary-source read). A second pass on 2026-12-17 failed the same way (`getaddrinfo ENOTFOUND` for `docs.github.com`, `github.blog` and `github.github.com`), so the allow-list change is not in effect for the researcher's session and no claim below was upgraded; retry from a session started after the change. Nothing below was read on the page itself, so exact wording, field names and payloads are UNVERIFIED unless stated. No fetched content tried to instruct me.
 
 ## Question
 
