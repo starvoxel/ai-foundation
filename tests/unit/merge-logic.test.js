@@ -30,6 +30,7 @@ const {
   evaluateGate,
   isBotCommenter,
   isVersionOnlyPaths,
+  isStillWaiting,
   isWaitingOnly,
   parseVersionPaths,
   parseQueueMarker,
@@ -672,7 +673,7 @@ describe('renderDryRun', () => {
         bump: { level: 'patch', from: '0.5.4', to: '0.5.5' },
         updateBranch: true,
       }),
-      '**Dry run: would merge**\nVersion would be bumped from v0.5.4 -> v0.5.5\n`main` would be merged to branch',
+      '**Dry run: would merge**\nVersion would be bumped from v0.5.4 -> v0.5.5\n`main` would be merged to branch, then the merge waits for checks on the new commit',
     );
   });
 
@@ -692,8 +693,8 @@ describe('renderDryRun', () => {
 });
 
 describe('commit messages', () => {
-  it('skip CI on the bot commits and name what they do', () => {
-    assert.equal(updateCommitMessage('feat/x', 'main'), 'Merge main into feat/x [skip ci]');
+  it('lets the update commit run CI but skips it for the version commit', () => {
+    assert.equal(updateCommitMessage('feat/x', 'main'), 'Merge main into feat/x');
     assert.equal(versionCommitMessage('0.6.0'), 'Set the version to 0.6.0 [skip ci]');
   });
 });
@@ -722,6 +723,21 @@ describe('waiting for checks', () => {
     assert.equal(isWaitingOnly(['check-pending', 'check-failed']), false);
     assert.equal(isWaitingOnly(['check-pending', 'draft']), false);
     assert.equal(isWaitingOnly([]), false);
+  });
+
+  it('keeps waiting for checks that are running or have not started, and nothing else', () => {
+    assert.equal(isStillWaiting(['check-pending']), true);
+    assert.equal(isStillWaiting(['check-missing']), true);
+    assert.equal(isStillWaiting(['check-pending', 'check-missing']), true);
+    assert.equal(isStillWaiting(['check-missing', 'check-failed']), false);
+    assert.equal(isStillWaiting(['check-missing', 'draft']), false);
+    assert.equal(isStillWaiting([]), false);
+  });
+
+  it('words the comment for a branch update differently, with the same marker', () => {
+    const body = renderQueued({ login: 'jo', sha, at: 1_700_000_000_000, updated: true });
+    assert.match(body, /^\*\*Branch updated\*\*\n/);
+    assert.deepEqual(parseQueueMarker(body), { login: 'jo', sha, at: 1_700_000_000_000 });
   });
 
   it('round-trips the request marker through a comment', () => {
@@ -774,6 +790,13 @@ describe('classifyBotCommit', () => {
   it('recognises the bot update and version commits', () => {
     assert.equal(classifyBotCommit(update, 'feat/x', 'main'), 'update');
     assert.equal(classifyBotCommit(version, 'feat/x', 'main'), 'version');
+  });
+
+  it('does not treat the current update commit as checkless, since CI runs on it', () => {
+    assert.equal(
+      classifyBotCommit({ ...update, message: 'Merge main into feat/x' }, 'feat/x', 'main'),
+      null,
+    );
   });
 
   it('rejects a non-bot author, another message, the wrong shape or an extra file', () => {
@@ -861,7 +884,7 @@ describe('a project without versioned releases', () => {
     assert.equal(decision.bump, null);
     assert.equal(
       renderDryRun(decision),
-      '**Dry run: would merge**\n`main` would be merged to branch',
+      '**Dry run: would merge**\n`main` would be merged to branch, then the merge waits for checks on the new commit',
     );
     assert.equal(
       renderSuccess({ bump: null, updatedBranch: true, versioned: false }),

@@ -7,8 +7,9 @@ name: Merge
 # Live mode is off until the repository variable MERGE_BOT_LIVE is `true`. It also needs the variable
 # MERGE_APP_CLIENT_ID and the secret MERGE_APP_PRIVATE_KEY of a GitHub App with contents, pull
 # requests and checks permissions, and the App as the only bypass actor of the main ruleset: the bot
-# merges after verifying every required check on the head itself, and its own commits skip CI.
+# merges after verifying every required check on the head itself, and its version commit skips CI.
 #
+# A `/merge` on a branch behind `main` merges `main` into it (CI runs on that commit) and waits the same way.
 # A `/merge` while required checks are still running adds the `merge-queued` label and waits; each
 # finished CI run settles the waiting PRs, and a wait is dropped after 4 hours, when the branch
 # changes, or when the label is removed.

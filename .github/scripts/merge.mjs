@@ -37,6 +37,7 @@ import {
   firstParentIs,
   isBotCommenter,
   isVersionOnlyPaths,
+  isStillWaiting,
   isWaitingOnly,
   parseQueueMarker,
   queueExpired,
@@ -346,14 +347,17 @@ async function mergeWithRetry(api, repo, number, head, sleep, log) {
 }
 
 /**
- * The live half of `/merge`: re-check the head, merge `main` into the branch when behind, commit the
- * version, and merge. The workflow's `merge` concurrency group serialises runs, and `main`'s version
- * is read again here so the number is assigned against `main` as it is now.
+ * The live half of `/merge`: re-check the head, then either merge `main` into the branch when behind and
+ * wait for CI on the new head, or commit the version and merge. The update commit runs CI, since GitHub
+ * refuses a head without the required checks, so the merge itself happens in a later run, once the checks
+ * on that head pass. The workflow's `merge` concurrency group serialises runs, and `main`'s version is
+ * read again here so the number is assigned against `main` as it is now.
  * @param {{ api: (method: string, path: string, body?: unknown) => Promise<any>, repo: string,
  *   number: number, pull: any, defaultBranch: string, decision: { bump: { level: string, from: string, to: string } | null,
  *   updateBranch: boolean, versioned: boolean }, headSha: string, login: string, log: (line: string) => void,
- *   comment: (text: string) => Promise<any>, sleep: (ms: number) => Promise<void> }} input
- * @returns {Promise<'merged'|'refused'>}
+ *   comment: (text: string) => Promise<any>, sleep: (ms: number) => Promise<void>,
+ *   now: () => number }} input
+ * @returns {Promise<'merged'|'refused'|'queued'>}
  * @throws {Error} When an API call fails; the caller reports it
  */
 async function mergeLive({
@@ -368,6 +372,7 @@ async function mergeLive({
   log,
   comment,
   sleep,
+  now,
 }) {
   const branch = pull.head.ref;
   const fresh = await api('GET', `/repos/${repo}/pulls/${number}`);
@@ -378,7 +383,6 @@ async function mergeLive({
   }
 
   let head = headSha;
-  let updated = false;
   if (decision.updateBranch) {
     let merged;
     try {
@@ -399,9 +403,11 @@ async function mergeLive({
           'The branch moved while merging the default branch into it; nothing else was changed',
         );
       }
-      head = merged.sha;
-      updated = true;
-      log(`updated ${branch} from ${defaultBranch}: ${head}`);
+      log(`updated ${branch} from ${defaultBranch}: ${merged.sha}`);
+      // CI starts on the new head; the wake-up after it merges, so wait for it pinned to this head.
+      await api('POST', `/repos/${repo}/issues/${number}/labels`, { labels: [QUEUE_LABEL] });
+      await comment(renderQueued({ login, sha: merged.sha, at: now(), updated: true }));
+      return 'queued';
     }
   }
 
@@ -417,7 +423,7 @@ async function mergeLive({
   await waitForMergeable(api, repo, number, sleep, log);
   await mergeWithRetry(api, repo, number, head, sleep, log);
   log(`merged: #${number} at ${head} requested by @${login}`);
-  await comment(renderSuccess({ bump, updatedBranch: updated, versioned: decision.versioned }));
+  await comment(renderSuccess({ bump, updatedBranch: false, versioned: decision.versioned }));
   return 'merged';
 }
 
@@ -582,8 +588,8 @@ async function processQueued({ api, repo, number, log, sleep, now, versionPaths 
   if ('reason' in auth) return cancel(auth.reason);
 
   if (decision.action === 'refuse') {
-    if (isWaitingOnly(decision.reasons)) {
-      log(`waiting: #${number} still has checks running`);
+    if (isStillWaiting(decision.reasons)) {
+      log(`waiting: #${number} still has checks running or not yet started`);
       return;
     }
     await dropQueueLabel(api, repo, number);
@@ -606,6 +612,7 @@ async function processQueued({ api, repo, number, log, sleep, now, versionPaths 
       log,
       comment,
       sleep,
+      now,
     });
   } catch (err) {
     await comment(renderApiFailure(err));
@@ -752,6 +759,7 @@ export async function run({
       log,
       comment,
       sleep,
+      now,
     });
   } catch (err) {
     await comment(renderApiFailure(err));
