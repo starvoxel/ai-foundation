@@ -12,7 +12,7 @@ name: Merge
 # A `/merge` on a branch behind `main` merges `main` into it (CI runs on that commit) and waits the same way.
 # A `/merge` while required checks are still running adds the `merge-queued` label and waits; each
 # finished CI run settles the waiting PRs, and a wait is dropped after 4 hours, when the branch
-# changes, or when the label is removed.
+# changes, or when the label is removed. The timeout is checked only when a CI run completes.
 #
 # Security notes:
 #  - `issue_comment` runs the workflow file and scripts from the default branch, never from the
