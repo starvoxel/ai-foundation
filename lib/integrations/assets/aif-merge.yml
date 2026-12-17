@@ -5,6 +5,10 @@ name: AIF merge
 # `aif install -I merge`; the logic is ai-foundation's `merge` action, whose pin below is bumped by
 # Dependabot's github-actions ecosystem.
 #
+# A `/merge` on a branch behind the default branch merges it into the branch (CI runs on that commit)
+# and waits; a wait is dropped after 4 hours, when the branch changes, or when the `merge-queued`
+# label is removed. The timeout is checked only when a CI run completes.
+#
 # Until the repository variable MERGE_BOT_LIVE is `true` this is a dry run: it only comments what it
 # would do. To go live, install the GitHub App on the repository, set the variable MERGE_APP_CLIENT_ID
 # and the secret MERGE_APP_PRIVATE_KEY, and make the App the only bypass actor of the rulesets that
