@@ -155,7 +155,7 @@ describe('run', () => {
     const body = posted(calls)[0].body.body;
     assert.equal(
       body,
-      '**Dry run: would merge**\nVersion would be bumped from v0.5.4 -> v0.5.5\n`main` would be merged to branch',
+      '**Dry run: would merge**\nVersion would be bumped from v0.5.4 -> v0.5.5\n`main` would be merged to branch, then the merge waits for checks on the new commit',
     );
   });
 
@@ -307,18 +307,22 @@ describe('paginate', () => {
 const httpError = (status, detail) =>
   Object.assign(new Error(`HTTP ${status}`), { status, detail });
 
-/** The extra endpoints the live path calls, for a PR that is behind main and has no lock file. */
+/**
+ * The extra endpoints the live path calls, for a PR that is up to date with main and has no lock file.
+ * `behind` overrides make it behind main, which updates the branch instead of merging.
+ */
 function liveResponses(overrides = {}) {
   return {
     'GET /repos/o/r/git/blobs/mainblob': { content: b64('{"version":"0.5.4"}') },
+    'GET /repos/o/r/compare/main...abc': { merge_base_commit: { sha: 'base' }, behind_by: 0 },
     'POST /repos/o/r/merges': { sha: 'upd1', parents: [{ sha: 'abc' }, { sha: 'maintip' }] },
-    'GET /repos/o/r/contents/package.json?ref=upd1': {
+    'GET /repos/o/r/contents/package.json?ref=abc': {
       sha: 'headblob',
       content: b64('{"name":"x","version":"0.5.2"}'),
     },
     'GET /repos/o/r/git/blobs/headblob': { content: b64('{"name":"x","version":"0.5.2"}\n') },
-    'GET /repos/o/r/contents/package-lock.json?ref=upd1': httpError(404),
-    'GET /repos/o/r/git/commits/upd1': { tree: { sha: 'tree0' } },
+    'GET /repos/o/r/contents/package-lock.json?ref=abc': httpError(404),
+    'GET /repos/o/r/git/commits/abc': { tree: { sha: 'tree0' } },
     'POST /repos/o/r/git/blobs': { sha: 'newblob' },
     'POST /repos/o/r/git/trees': { sha: 'tree1' },
     'POST /repos/o/r/git/commits': { sha: 'commit1' },
@@ -342,35 +346,36 @@ describe('run, live', () => {
     assert.deepEqual(calls, []);
   });
 
-  it('updates the branch, commits the version on top, then merges, in that order', async () => {
-    const { api, calls } = fakeApi(liveResponses());
-    const result = await run({ env: liveEnv(), api, log: quiet });
-    assert.equal(result, 'merged');
+  const behind = {
+    'GET /repos/o/r/compare/main...abc': { merge_base_commit: { sha: 'base' }, behind_by: 2 },
+  };
+
+  it('updates a branch that is behind main without skipping CI, then queues on the new head', async () => {
+    const { api, calls } = fakeApi(
+      liveResponses({ ...behind, 'POST /repos/o/r/issues/7/labels': {} }),
+    );
+    const result = await run({ env: liveEnv(), api, log: quiet, now: () => 1_700_000_000_000 });
+    assert.equal(result, 'queued');
 
     const update = calls.find((call) => call.path === '/repos/o/r/merges');
     assert.deepEqual(update.body, {
       base: 'feat/x',
       head: 'main',
-      commit_message: 'Merge main into feat/x [skip ci]',
+      commit_message: 'Merge main into feat/x',
     });
-    const commit = calls.find((call) => call.path === '/repos/o/r/git/commits');
-    assert.deepEqual(commit.body.parents, ['upd1']);
-    assert.equal(commit.body.message, 'Set the version to 0.5.5 [skip ci]');
-    const ref = calls.find((call) => call.method === 'PATCH');
-    assert.deepEqual(ref.body, { sha: 'commit1', force: false });
-    const merge = calls.find((call) => call.method === 'PUT');
-    assert.deepEqual(merge.body, { sha: 'commit1', merge_method: 'merge' });
-
-    assert.ok(idx(calls, 'POST /repos/o/r/merges') < idx(calls, 'POST /repos/o/r/git/commits'));
-    assert.ok(
-      idx(calls, 'PATCH /repos/o/r/git/refs/heads/feat/x') <
-        idx(calls, 'PUT /repos/o/r/pulls/7/merge'),
+    assert.doesNotMatch(update.body.commit_message, /skip ci/i);
+    const label = calls.find((call) => call.path === '/repos/o/r/issues/7/labels');
+    assert.deepEqual(label.body, { labels: ['merge-queued'] });
+    const body = posted(calls).at(-1).body.body;
+    assert.match(body, /^\*\*Branch updated\*\*\n/);
+    assert.ok(body.endsWith('<!-- merge-queued login=jo sha=upd1 at=1700000000000 -->'));
+    // Nothing is committed or merged before CI has run on the new head.
+    assert.ok(!names(calls).includes('POST /repos/o/r/git/commits'));
+    assert.deepEqual(
+      mutations(calls).map((call) => call.method),
+      [],
     );
-    const audit = posted(calls).at(-1).body.body;
-    assert.equal(
-      audit,
-      '**Merge successful**\nVersion bumped from v0.5.4 -> v0.5.5\n`main` merged to branch',
-    );
+    assert.ok(!names(calls).includes('PUT /repos/o/r/pulls/7/merge'));
   });
 
   it('writes only the version into package.json, nothing else', async () => {
@@ -390,7 +395,7 @@ describe('run, live', () => {
     const lock = '{"name":"x","version":"0.5.2","packages":{"":{"name":"x","version":"0.5.2"}}}\n';
     const { api, calls } = fakeApi(
       liveResponses({
-        'GET /repos/o/r/contents/package-lock.json?ref=upd1': { sha: 'lockblob', content: '' },
+        'GET /repos/o/r/contents/package-lock.json?ref=abc': { sha: 'lockblob', content: '' },
         'GET /repos/o/r/git/blobs/lockblob': { content: b64(lock) },
       }),
     );
@@ -419,17 +424,7 @@ describe('run, live', () => {
   });
 
   it('skips the branch update when the PR is already up to date', async () => {
-    const { api, calls } = fakeApi(
-      liveResponses({
-        'GET /repos/o/r/compare/main...abc': { merge_base_commit: { sha: 'base' }, behind_by: 0 },
-        'GET /repos/o/r/contents/package.json?ref=abc': {
-          sha: 'headblob',
-          content: b64('{"name":"x","version":"0.5.2"}'),
-        },
-        'GET /repos/o/r/contents/package-lock.json?ref=abc': httpError(404),
-        'GET /repos/o/r/git/commits/abc': { tree: { sha: 'tree0' } },
-      }),
-    );
+    const { api, calls } = fakeApi(liveResponses());
     await run({ env: liveEnv(), api, log: quiet });
     assert.ok(!names(calls).includes('POST /repos/o/r/merges'));
     assert.deepEqual(calls.find((call) => call.path.endsWith('/git/commits')).body.parents, [
@@ -442,18 +437,9 @@ describe('run, live', () => {
   });
 
   it('does not claim a branch update when GitHub had nothing to merge', async () => {
-    const { api, calls } = fakeApi(
-      liveResponses({
-        'POST /repos/o/r/merges': null,
-        'GET /repos/o/r/contents/package.json?ref=abc': {
-          sha: 'headblob',
-          content: b64('{"name":"x","version":"0.5.2"}'),
-        },
-        'GET /repos/o/r/contents/package-lock.json?ref=abc': httpError(404),
-        'GET /repos/o/r/git/commits/abc': { tree: { sha: 'tree0' } },
-      }),
-    );
-    await run({ env: liveEnv(), api, log: quiet });
+    const { api, calls } = fakeApi(liveResponses({ ...behind, 'POST /repos/o/r/merges': null }));
+    assert.equal(await run({ env: liveEnv(), api, log: quiet }), 'merged');
+    assert.ok(!calls.some((call) => call.path.endsWith('/labels')));
     assert.deepEqual(calls.find((call) => call.path.endsWith('/git/commits')).body.parents, [
       'abc',
     ]);
@@ -517,7 +503,9 @@ describe('run, live', () => {
   });
 
   it('refuses when merging main into the branch conflicts, and stops there', async () => {
-    const { api, calls } = fakeApi(liveResponses({ 'POST /repos/o/r/merges': httpError(409) }));
+    const { api, calls } = fakeApi(
+      liveResponses({ ...behind, 'POST /repos/o/r/merges': httpError(409) }),
+    );
     assert.equal(await run({ env: liveEnv(), api, log: quiet }), 'refused');
     assert.ok(!names(calls).includes('POST /repos/o/r/git/commits'));
     assert.deepEqual(mutations(calls), []);
@@ -530,11 +518,13 @@ describe('run, live', () => {
   it('fails without merging when the branch moved during the update', async () => {
     const { api, calls } = fakeApi(
       liveResponses({
+        ...behind,
         'POST /repos/o/r/merges': { sha: 'upd1', parents: [{ sha: 'sneaky' }, { sha: 'maintip' }] },
       }),
     );
     await assert.rejects(run({ env: liveEnv(), api, log: quiet }), /branch moved/);
     assert.ok(!names(calls).includes('PUT /repos/o/r/pulls/7/merge'));
+    assert.ok(!calls.some((call) => call.path.endsWith('/labels')));
     assert.match(posted(calls).at(-1).body.body, /^\*\*Merge failed\*\*\nError: The branch moved/);
   });
 
@@ -843,6 +833,7 @@ const wakeEnv = () => ({
 });
 const QUEUE_LIST = 'GET /repos/o/r/issues?labels=merge-queued&state=open&per_page=100&page=1';
 const COMMENT_LIST = 'GET /repos/o/r/issues/7/comments?per_page=100&page=1';
+const LABEL_POST = 'POST /repos/o/r/issues/7/labels';
 const LABEL_DELETE = 'DELETE /repos/o/r/issues/7/labels/merge-queued';
 
 const queueApi = (responses) => fakeApi(responses, H);
@@ -854,6 +845,13 @@ function queueResponses(overrides = {}) {
     [COMMENT_LIST]: [botComment(marker())],
     [LABEL_DELETE]: null,
     'POST /repos/o/r/merges': { sha: 'upd1', parents: [{ sha: H }, { sha: 'maintip' }] },
+    [`GET /repos/o/r/compare/main...${H}`]: { merge_base_commit: { sha: 'base' }, behind_by: 0 },
+    [`GET /repos/o/r/contents/package.json?ref=${H}`]: {
+      sha: 'headblob',
+      content: b64('{"name":"x","version":"0.5.2"}'),
+    },
+    [`GET /repos/o/r/contents/package-lock.json?ref=${H}`]: httpError(404),
+    [`GET /repos/o/r/git/commits/${H}`]: { tree: { sha: 'tree0' } },
     ...overrides,
   });
 }
@@ -917,6 +915,33 @@ describe('run, waiting for checks', () => {
     assert.ok(!calls.some((call) => call.path.includes('/issues/9/')));
     const last = posted(calls).at(-1).body.body;
     assert.match(last, /^\*\*Merge successful\*\*/);
+  });
+
+  it('keeps waiting, silently, while the checks of the new head have not started', async () => {
+    const { api, calls } = queueApi(
+      queueResponses({
+        [`GET /repos/o/r/commits/${H}/check-runs?per_page=100&page=1`]: { check_runs: [] },
+      }),
+    );
+    await run({ env: wakeEnv(), api, log: quiet, now: () => NOW });
+    assert.deepEqual(mutations(calls), []);
+    assert.deepEqual(posted(calls), []);
+  });
+
+  it('updates a waiting PR again when main moved on, and waits on the newest head', async () => {
+    const { api, calls } = queueApi(
+      queueResponses({
+        [`GET /repos/o/r/compare/main...${H}`]: {
+          merge_base_commit: { sha: 'base' },
+          behind_by: 1,
+        },
+        [LABEL_POST]: {},
+      }),
+    );
+    await run({ env: wakeEnv(), api, log: quiet, now: () => NOW });
+    assert.ok(!names(calls).includes('PUT /repos/o/r/pulls/7/merge'));
+    assert.ok(idx(calls, LABEL_DELETE) < idx(calls, LABEL_POST));
+    assert.match(posted(calls).at(-1).body.body, /sha=upd1 at=1700000000000 -->$/);
   });
 
   it('keeps waiting, silently, while checks are still running', async () => {
@@ -1189,7 +1214,7 @@ describe('run, a project without versioned releases', () => {
     assert.equal(result, 'would-merge');
     assert.equal(
       posted(calls).at(-1).body.body,
-      '**Dry run: would merge**\n`main` would be merged to branch',
+      '**Dry run: would merge**\n`main` would be merged to branch, then the merge waits for checks on the new commit',
     );
   });
 
@@ -1198,7 +1223,7 @@ describe('run, a project without versioned releases', () => {
     const result = await run({ env: liveEnv(noVersions), api, log: quiet, sleep: async () => {} });
     assert.equal(result, 'merged');
     assert.ok(!calls.some((call) => call.path === '/repos/o/r/git/commits'));
-    assert.equal(posted(calls).at(-1).body.body, '**Merge successful**\n`main` merged to branch');
+    assert.equal(posted(calls).at(-1).body.body, '**Merge successful**');
   });
 
   it('still waits for and checks the required checks', async () => {
