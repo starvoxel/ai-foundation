@@ -266,7 +266,8 @@ async function waitForMergeable(api, repo, number, sleep, log) {
 
 /**
  * Merge a PR that sits in a stack through GitHub's asynchronous merge endpoint, pinned to `head`, and
- * poll until it settles. GitHub merges every PR below it in the stack first. The endpoint is not in the
+ * poll until it settles. Only the bottom PR of a stack reaches this: the gate refuses a PR with another
+ * open PR below it. The endpoint is not in the
  * usual client libraries; its request and result shapes come from user reports, so an unexpected
  * result is an error rather than a guess. `bypass_rules` is what lets the bot, a ruleset bypass actor,
  * merge a head whose last commits carry no checks.

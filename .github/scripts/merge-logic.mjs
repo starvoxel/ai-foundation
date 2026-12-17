@@ -41,8 +41,6 @@ export const REFUSALS = {
   draft: 'The PR is a draft. Mark it ready for review and try again.',
   fork: 'PRs from forks cannot be merged this way.',
   'base-not-main': 'The PR does not target `main`. Retarget it and try again.',
-  // Carries the blocking PR's number as `stacked-above:<n>`; see describeRefusal.
-  'stacked-above': 'This PR is stacked on another. Merge the PR below it first.',
   dependabot: 'Dependabot PRs are merged by their own workflow.',
   'not-mergeable': 'GitHub says the PR is not mergeable. Resolve any conflicts and try again.',
   'label-missing': 'Add a `bump:patch`, `bump:minor` or `bump:major` label and try again.',
