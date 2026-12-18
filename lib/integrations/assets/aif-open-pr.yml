@@ -9,8 +9,9 @@ name: AIF open PR
 # The bot's token (the same one `ai-git` uses: pull-requests write, issues write, contents read) is kept
 # in Bitwarden Secrets Manager, like aif-update's. Set in the repository's Actions settings: the secret
 # BWS_ACCESS_TOKEN (a machine account that can read only that one secret), the variable
-# BOT_TOKEN_SECRET_ID (the Bitwarden secret's ID, not the token) and, off the US cloud,
-# BWS_CLOUD_REGION. Without them the job does nothing and stays green. Edit `branches:` to the
+# AIF_BOT_TOKEN_SECRET_ID (the Bitwarden secret's ID, not the token; the deprecated
+# BOT_TOKEN_SECRET_ID and AIF_UPDATE_TOKEN_SECRET_ID still work as fallbacks) and, off the US
+# cloud, BWS_CLOUD_REGION. Without them the job does nothing and stays green. Edit `branches:` to the
 # prefixes your sessions push to. A token other than the job token also means CI runs on the PR it opens.
 on:
   push:
@@ -35,5 +36,5 @@ jobs:
         uses: starvoxel/ai-foundation/.github/actions/open-pr@{{AIF_SHA}} # {{AIF_VERSION}}
         with:
           bws-access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
-          token-secret-id: ${{ vars.BOT_TOKEN_SECRET_ID }}
+          token-secret-id: ${{ vars.AIF_BOT_TOKEN_SECRET_ID || vars.BOT_TOKEN_SECRET_ID || vars.AIF_UPDATE_TOKEN_SECRET_ID }}
           cloud-region: ${{ vars.BWS_CLOUD_REGION || 'us' }}

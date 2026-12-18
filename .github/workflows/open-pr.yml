@@ -2,7 +2,8 @@ name: Open PR
 
 # Opens the pull request a pushed branch asks for as the bot, the way projects run the pinned copy that
 # `aif install -I open-pr` installs (lib/integrations/assets/aif-open-pr.yml). The bot's token comes from
-# Bitwarden: the secret BWS_ACCESS_TOKEN and the variable BOT_TOKEN_SECRET_ID; without them the job
+# Bitwarden: the secret BWS_ACCESS_TOKEN and the variable AIF_BOT_TOKEN_SECRET_ID (the deprecated
+# BOT_TOKEN_SECRET_ID and AIF_UPDATE_TOKEN_SECRET_ID still work as fallbacks); without them the job
 # does nothing.
 on:
   push:
@@ -35,5 +36,5 @@ jobs:
         uses: ./.github/actions/open-pr
         with:
           bws-access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
-          token-secret-id: ${{ vars.BOT_TOKEN_SECRET_ID }}
+          token-secret-id: ${{ vars.AIF_BOT_TOKEN_SECRET_ID || vars.BOT_TOKEN_SECRET_ID || vars.AIF_UPDATE_TOKEN_SECRET_ID }}
           cloud-region: ${{ vars.BWS_CLOUD_REGION || 'us' }}

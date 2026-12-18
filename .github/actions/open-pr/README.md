@@ -40,7 +40,7 @@ Outputs: `pr-number` and `pr-url`, empty when no PR was opened.
 
 1. Trigger on `push` to the branches your sessions use (`claude/**`, `ccr-**` in the installed file), with `permissions: {}`: the job token is not used.
 2. Serialise runs per branch, cancelling none, so two quick pushes never open two PRs.
-3. The bot's token in Bitwarden Secrets Manager (the `ai-git` token), fetched with `bitwarden/sm-action` as `aif-update` does: the repository secret `BWS_ACCESS_TOKEN`, the variable `BOT_TOKEN_SECRET_ID` and, off the US cloud, `BWS_CLOUD_REGION`. The token The token: a fine-grained PAT needs the repository selected with **Pull requests: write**, **Issues: write** (labels, assignees) and **Contents: read**; a classic PAT needs `repo`. The bot must be a collaborator with write access, and the assignee and reviewer must have access too.
+3. The bot's token in Bitwarden Secrets Manager (the `ai-git` token), fetched with `bitwarden/sm-action` as `aif-update` does: the repository secret `BWS_ACCESS_TOKEN`, the variable `AIF_BOT_TOKEN_SECRET_ID` (the deprecated `BOT_TOKEN_SECRET_ID` and `AIF_UPDATE_TOKEN_SECRET_ID` still work as fallbacks in the installed caller) and, off the US cloud, `BWS_CLOUD_REGION`. The token The token: a fine-grained PAT needs the repository selected with **Pull requests: write**, **Issues: write** (labels, assignees) and **Contents: read**; a classic PAT needs `repo`. The bot must be a collaborator with write access, and the assignee and reviewer must have access too.
 4. The `bump:*` labels, where the merge bot is used, must exist; a missing label is created with default colours.
 
 ## Limits
