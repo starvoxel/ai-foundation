@@ -1,0 +1,34 @@
+name: AIF open PR
+
+# Cloud sessions can only open a pull request as the person who owns the session. This opens it as the
+# bot instead, so that person can review it. A session pushes a branch whose commit message has a
+# `PR-Title:` line (the `open-pr` action's README has the format); this workflow then opens the PR with
+# the bot's token, sets its labels, assignee and reviewers, and does nothing if one is already open.
+# Installed by `aif install -I open-pr`; the pin below is bumped by Dependabot's github-actions ecosystem.
+#
+# Needs the repository secret AI_GIT_TOKEN: the bot's token with pull-requests write, issues write and
+# contents read. Without it the job does nothing and stays green. Edit `branches:` to the prefixes your
+# sessions push to. A token other than the job token also means CI runs on the PR it opens.
+on:
+  push:
+    branches:
+      - claude/**
+      - ccr-**
+
+permissions: {}
+
+# One run per branch, none cancelled, so two quick pushes never open two PRs.
+concurrency:
+  group: open-pr-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  open-pr:
+    name: Open the pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open the pull request
+        uses: starvoxel/ai-foundation/.github/actions/open-pr@{{AIF_SHA}} # {{AIF_VERSION}}
+        with:
+          token: ${{ secrets.AI_GIT_TOKEN }}
