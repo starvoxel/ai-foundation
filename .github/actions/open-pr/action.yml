@@ -1,0 +1,70 @@
+name: AIF open PR
+description: Open the pull request a pushed branch asks for in its commit message, as the bot that owns the token, from the pinned ai-foundation checkout.
+
+# The logic is in .github/scripts/open-pr-logic.mjs and its API calls in open-pr.mjs, both read from
+# this action's own checkout (the pinned release), never from the branch. See the README.
+
+inputs:
+  bws-access-token:
+    description: Bitwarden Secrets Manager machine-account access token, able to read only the bot's token secret. With token-secret-id it fetches the bot's token, as aif-update does.
+    required: false
+    default: ""
+  token-secret-id:
+    description: ID of the Bitwarden secret holding the bot's token (an ID, not the token).
+    required: false
+    default: ""
+  cloud-region:
+    description: Bitwarden cloud region, us or eu.
+    required: false
+    default: us
+  token:
+    description: The bot's token itself, for a caller that already has it (a PAT or App token with pull-requests write, issues write and contents read). Used when Bitwarden is not configured. With neither, the action does nothing, so a repository without a token stays green.
+    required: false
+    default: ""
+  branch:
+    description: The pushed branch. Default is the branch that triggered the workflow.
+    required: false
+    default: ${{ github.ref_name }}
+  sha:
+    description: The pushed commit. Default is the commit that triggered the workflow.
+    required: false
+    default: ${{ github.sha }}
+  base:
+    description: Base branch of the PR. Empty means the repository's default branch.
+    required: false
+    default: ""
+
+outputs:
+  pr-number:
+    description: Number of the PR that was opened. Empty when none was.
+    value: ${{ steps.open.outputs.pr-number }}
+  pr-url:
+    description: URL of the PR that was opened. Empty when none was.
+    value: ${{ steps.open.outputs.pr-url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Get the bot token
+      if: ${{ inputs.bws-access-token != '' && inputs.token-secret-id != '' }}
+      uses: bitwarden/sm-action@1238aae8fc64b212641190a9227c8a734ab1a793 # v3.0.1
+      with:
+        access_token: ${{ inputs.bws-access-token }}
+        cloud_region: ${{ inputs.cloud-region }}
+        secrets: |
+          ${{ inputs.token-secret-id }} > BOT_TOKEN
+
+    - name: Open the pull request
+      id: open
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        PR_TOKEN: ${{ env.BOT_TOKEN || inputs.token }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        BRANCH: ${{ inputs.branch }}
+        HEAD_SHA: ${{ inputs.sha }}
+        BASE: ${{ inputs.base }}
+      run: |
+        # This action lives at <root>/.github/actions/open-pr.
+        AIF_ROOT="$(cd "$ACTION_PATH/../../.." && pwd)"
+        node "$AIF_ROOT/.github/scripts/open-pr.mjs"

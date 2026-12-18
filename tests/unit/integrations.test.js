@@ -36,12 +36,13 @@ describe('registry', () => {
     integration.files.map((file) => ({ name, file })),
   );
 
-  it('offers checks, update, merge, cleanup, hooks and session-start', () => {
+  it('offers checks, update, merge, cleanup, open-pr, hooks and session-start', () => {
     assert.deepEqual([...INTEGRATION_NAMES].sort(), [
       'checks',
       'cleanup',
       'hooks',
       'merge',
+      'open-pr',
       'session-start',
       'update',
     ]);
@@ -343,5 +344,22 @@ describe('the merge integration', () => {
   it('is part of all', () => {
     assert.ok(expandIntegrationNames('all').names.includes('merge'));
     assert.deepEqual(expandIntegrationNames('merge'), { names: ['merge'], unknown: [] });
+  });
+});
+
+describe('the open-pr integration', () => {
+  it('installs one pinned workflow that Dependabot owns', () => {
+    assert.deepEqual(INTEGRATIONS['open-pr'].files, [
+      {
+        target: '.github/workflows/aif-open-pr.yml',
+        source: 'lib/integrations/assets/aif-open-pr.yml',
+        pinned: true,
+      },
+    ]);
+    assert.deepEqual(INTEGRATIONS['open-pr'].snippets, ['dependabot']);
+  });
+
+  it('is part of all', () => {
+    assert.ok(expandIntegrationNames('all').names.includes('open-pr'));
   });
 });

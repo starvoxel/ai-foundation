@@ -34,6 +34,8 @@ export const SHIPPED_DIRS = [
   '.github/scripts/version-bump-logic.mjs',
   '.github/scripts/cleanup-branches.mjs',
   '.github/scripts/harness-changes.mjs',
+  '.github/scripts/open-pr.mjs',
+  '.github/scripts/open-pr-logic.mjs',
 ];
 
 /** Dependency manifests never count as shipped content, so Dependabot PRs stay exempt. */

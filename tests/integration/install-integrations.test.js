@@ -132,7 +132,7 @@ describe('integration: install -I', () => {
       const before = read('.aif/.installs.yaml');
       const mtime = statSync(join(project, '.githooks', 'refresh-index')).mtimeMs;
       const { output } = run({ integration: 'all' });
-      assert.equal(output.match(/already current/g).length, 10);
+      assert.equal(output.match(/already current/g).length, 11);
       assert.doesNotMatch(output, /new file|updated|⚠/);
       assert.equal(read('.aif/.installs.yaml'), before);
       assert.equal(statSync(join(project, '.githooks', 'refresh-index')).mtimeMs, mtime);
@@ -231,7 +231,7 @@ describe('integration: install -I', () => {
       assert.equal(code, 0);
       assert.match(
         output,
-        /✓ integrations \(checks, update, merge, cleanup, hooks, session-start\): current/,
+        /✓ integrations \(checks, update, merge, cleanup, open-pr, hooks, session-start\): current/,
       );
     });
 
@@ -259,7 +259,7 @@ describe('integration: install -I', () => {
       const { output } = run({ check: true });
       assert.match(
         output,
-        /available, not installed: checks, update, merge, cleanup, session-start/,
+        /available, not installed: checks, update, merge, cleanup, open-pr, session-start/,
       );
     });
 
