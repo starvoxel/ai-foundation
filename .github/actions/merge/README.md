@@ -6,12 +6,12 @@ Normally you do not write the workflow by hand: `aif install -I merge` writes it
 
 ## Inputs
 
-| Input             | Default | Meaning                                                                                                                                                                               |
-| ----------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `live`            | `false` | `true` merges for real with a GitHub App token. Anything else is a dry run: the bot only comments what it would do, with the job token.                                               |
-| `app-client-id`   | empty   | Client ID of the GitHub App. Needed only when live.                                                                                                                                   |
-| `app-private-key` | empty   | The App's private key, from a secret. Needed only when live.                                                                                                                          |
-| `version-paths`   | empty   | Comma-separated directories whose changes need a `bump:patch\|minor\|major` label and a version commit. Empty for a project with no versioned releases (no label, no version commit). |
+| Input             | Default | Meaning                                                                                                                                                                                                                                        |
+| ----------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `live`            | `false` | `true` merges for real with a GitHub App token. Anything else is a dry run: the bot only comments what it would do, with the job token.                                                                                                        |
+| `app-client-id`   | empty   | Client ID of the GitHub App. Needed only when live.                                                                                                                                                                                            |
+| `app-private-key` | empty   | The App's private key, from a secret. Needed only when live.                                                                                                                                                                                   |
+| `version-paths`   | empty   | Comma-separated directories, files or patterns (`*` matches within one path segment) whose changes need a `bump:patch\|minor\|major` label and a version commit. Empty for a project with no versioned releases (no label, no version commit). |
 
 ## Caller prerequisites
 

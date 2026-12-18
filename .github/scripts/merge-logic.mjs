@@ -631,10 +631,11 @@ export function classifyBotCommit(commit, branch, defaultBranch) {
 
 /**
  * Read the `VERSION_PATHS` setting: a comma-separated list of directories whose changes need a version
- * bump. Empty means the project has no versioned releases. Pure.
+ * bump. An entry may use `*` within one path segment, as `needsPackageBump` matches it. Empty means the
+ * project has no versioned releases. Pure.
  * @param {string} text
  * @returns {string[]} Directory names without surrounding slashes
- * @throws {Error} When an entry is absolute, climbs out with `..`, or has a glob character
+ * @throws {Error} When an entry is absolute, climbs out with `..`, or has a glob character other than `*`
  */
 export function parseVersionPaths(text) {
   const dirs = [];
@@ -644,8 +645,10 @@ export function parseVersionPaths(text) {
       .replace(/^\.\/+/, '')
       .replace(/\/+$/, '');
     if (dir === '') continue;
-    if (dir.startsWith('/') || dir.split('/').includes('..') || /[*?[\]{}\\]/.test(dir)) {
-      throw new Error(`VERSION_PATHS entry '${raw.trim()}' must be a plain relative directory`);
+    if (dir.startsWith('/') || dir.split('/').includes('..') || /[?[\]{}\\]/.test(dir)) {
+      throw new Error(
+        `VERSION_PATHS entry '${raw.trim()}' must be a relative directory, a file, or a pattern whose only wildcard is *`,
+      );
     }
     dirs.push(dir);
   }
