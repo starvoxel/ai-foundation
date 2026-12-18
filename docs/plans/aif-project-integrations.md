@@ -54,7 +54,7 @@ Every project that uses ai-foundation wants the same integrations: the index and
 
 ### 4. Extra checks and conventions
 
-- Does: the drift checks above inside `--check`, their use through the `checks` action, and a doc of the fixed names (`BWS_ACCESS_TOKEN`, `AIF_UPDATE_TOKEN_SECRET_ID`, `BWS_CLOUD_REGION`) and the org-level setup.
+- Does: the drift checks above inside `--check`, their use through the `checks` action, and a doc of the fixed names (`BWS_ACCESS_TOKEN`, `AIF_BOT_TOKEN_SECRET_ID`, `BWS_CLOUD_REGION`) and the org-level setup.
 - Acceptance criteria: each missing or stale piece is reported with its fix; a missing required piece fails and drift warns; `uses:` lines not pinned to a SHA with a version comment are reported.
 - Verified by: unit tests of the pure check over fixture trees; the check run against Folio and against a fresh install.
 

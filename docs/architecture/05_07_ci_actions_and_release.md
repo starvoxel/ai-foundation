@@ -131,7 +131,7 @@ jobs:
   update:
     uses: starvoxel/ai-foundation/.github/workflows/update-bundles.yml@<sha> # vX.Y.Z
     with:
-      token-secret-id: ${{ vars.AIF_UPDATE_TOKEN_SECRET_ID }}
+      token-secret-id: ${{ vars.AIF_BOT_TOKEN_SECRET_ID || vars.BOT_TOKEN_SECRET_ID || vars.AIF_UPDATE_TOKEN_SECRET_ID }}
     secrets:
       BWS_ACCESS_TOKEN: ${{ secrets.BWS_ACCESS_TOKEN }}
 ```

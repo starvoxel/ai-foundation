@@ -102,7 +102,10 @@ describe('the callers of the action', () => {
       own.jobs['open-pr'].steps[1].with,
     ]) {
       assert.equal(inputs['bws-access-token'], '${{ secrets.BWS_ACCESS_TOKEN }}');
-      assert.equal(inputs['token-secret-id'], '${{ vars.BOT_TOKEN_SECRET_ID }}');
+      assert.equal(
+        inputs['token-secret-id'],
+        '${{ vars.AIF_BOT_TOKEN_SECRET_ID || vars.BOT_TOKEN_SECRET_ID || vars.AIF_UPDATE_TOKEN_SECRET_ID }}',
+      );
       assert.equal(inputs['cloud-region'], "${{ vars.BWS_CLOUD_REGION || 'us' }}");
       assert.ok(!('token' in inputs));
     }
