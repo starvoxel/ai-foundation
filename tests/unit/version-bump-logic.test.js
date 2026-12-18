@@ -48,6 +48,23 @@ describe('needsPackageBump', () => {
     }
   });
 
+  it('is true for the .github files consumers pin, and only those', () => {
+    assert.equal(needsPackageBump(['.github/actions/merge/action.yml']), true);
+    assert.equal(needsPackageBump(['.github/workflows/update-bundles.yml']), true);
+    assert.equal(needsPackageBump(['.github/scripts/merge.mjs']), true);
+    assert.equal(
+      needsPackageBump([
+        '.github/workflows/ci.yml',
+        '.github/workflows/release.yml',
+        '.github/scripts/release-tag.mjs',
+        '.github/scripts/check-version-bumps.mjs',
+        '.github/scripts/merge.mjs.bak',
+        '.github/dependabot.yml',
+      ]),
+      false,
+    );
+  });
+
   it('is false for docs, tests, .github, root files and empty input', () => {
     assert.equal(
       needsPackageBump([
@@ -76,6 +93,24 @@ describe('needsPackageBump', () => {
 
   it('does not match a look-alike directory prefix', () => {
     assert.equal(needsPackageBump(['library/a.js', 'binary/a', 'skills-old/a.md']), false);
+  });
+});
+
+describe('needsPackageBump with `*` entries', () => {
+  const dirs = ['.github/scripts/merge*.mjs', 'src/*/a.js', 'x.y'];
+
+  it('matches within one path segment and under a matched directory', () => {
+    assert.equal(needsPackageBump(['.github/scripts/merge.mjs'], dirs), true);
+    assert.equal(needsPackageBump(['.github/scripts/merge-logic.mjs'], dirs), true);
+    assert.equal(needsPackageBump(['src/b/a.js'], dirs), true);
+    assert.equal(needsPackageBump(['src/b/a.js/more'], dirs), true);
+  });
+
+  it('does not cross `/`, match other names, or treat `.` as a wildcard', () => {
+    assert.equal(needsPackageBump(['.github/scripts/merge/x.mjs'], dirs), false);
+    assert.equal(needsPackageBump(['.github/scripts/morning-check.mjs'], dirs), false);
+    assert.equal(needsPackageBump(['src/b/c/a.js'], dirs), false);
+    assert.equal(needsPackageBump(['xzy'], dirs), false);
   });
 });
 

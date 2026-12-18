@@ -13,8 +13,10 @@
  */
 
 /**
- * Directories whose content ships to consumers; a change under one is a release.
- * Everything else (docs, tests, `.github/`, tooling config) is not.
+ * Paths whose content ships to consumers; a change to one is a release. An entry is a directory or an
+ * exact file. Under `.github/` only what consumers pin by SHA ships: the actions, the reusable
+ * `update-bundles.yml` and the scripts the actions run. Everything else (docs, tests, this repository's
+ * own workflows and scripts, tooling config) is not.
  */
 export const SHIPPED_DIRS = [
   'agents',
@@ -26,6 +28,12 @@ export const SHIPPED_DIRS = [
   'projects',
   'bin',
   'lib',
+  '.github/actions',
+  '.github/workflows/update-bundles.yml',
+  '.github/scripts/merge*.mjs',
+  '.github/scripts/version-bump-logic.mjs',
+  '.github/scripts/cleanup-branches.mjs',
+  '.github/scripts/harness-changes.mjs',
 ];
 
 /** Dependency manifests never count as shipped content, so Dependabot PRs stay exempt. */
@@ -59,10 +67,26 @@ export function isOlder(oldV, newV) {
  * @param {string[]} dirs - Directories whose content ships
  * @returns {boolean}
  */
+/**
+ * Whether `path` is the entry, or under it when the entry is a directory. `*` in an entry matches any
+ * characters except `/` (so `.github/scripts/merge*.mjs` matches `merge.mjs` and `merge-logic.mjs`). Pure.
+ * @param {string} path - Repo-relative path using `/`
+ * @param {string} entry - A directory, an exact file, or a pattern with `*`
+ * @returns {boolean}
+ */
+function matchesEntry(path, entry) {
+  if (!entry.includes('*')) return path === entry || path.startsWith(`${entry}/`);
+  const pattern = entry
+    .split('*')
+    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+    .join('[^/]*');
+  return new RegExp(`^${pattern}(?:/.*)?$`).test(path);
+}
+
 function isShipped(path, dirs) {
   const base = path.slice(path.lastIndexOf('/') + 1);
   if (DEPENDENCY_FILES.has(base)) return false;
-  return dirs.some((dir) => path.startsWith(`${dir}/`));
+  return dirs.some((entry) => matchesEntry(path, entry));
 }
 
 /**
