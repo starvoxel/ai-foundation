@@ -17,6 +17,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import YAML from 'yaml';
+import { SHIPPED_DIRS } from '../../.github/scripts/version-bump-logic.mjs';
 
 const FILE = resolve(import.meta.dirname, '../../.github/workflows/merge.yml');
 const text = readFileSync(FILE, 'utf8');
@@ -92,10 +93,7 @@ describe('.github/workflows/merge.yml', () => {
 
   it("passes ai-foundation's version directories explicitly, since an empty list disables versioning", () => {
     const decide = job.steps.find((step) => step.run?.includes('merge.mjs'));
-    assert.equal(
-      decide.env.VERSION_PATHS,
-      'agents,skills,steering,standards,servers,bundles,projects,bin,lib',
-    );
+    assert.equal(decide.env.VERSION_PATHS, SHIPPED_DIRS.join(','));
   });
 
   it('uses the App token when there is one and the job token otherwise', () => {
