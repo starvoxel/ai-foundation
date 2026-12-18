@@ -1,6 +1,6 @@
 ---
 name: 'pr-stewardship'
-version: '1.0.2'
+version: '1.1.0'
 description: 'Drives an open pull request to a green, mergeable state — checking merge conflicts, CI, and review feedback on each pass, and fixing or reporting what blocks it.'
 ---
 
@@ -20,15 +20,32 @@ Takes one pass over an open PR and acts: resolves a merge conflict, fixes red CI
 | Review comments                              | `ai-git gh-api repos/{owner}/{repo}/pulls/{n}/comments` (also `.../reviews`, `issues/{n}/comments`)  |
 | Create a PR                                  | `ai-git gh-api repos/{owner}/{repo}/pulls --method POST -f title=… -f head=… -f base=main -f body=…` |
 | Post a comment                               | `ai-git gh-api repos/{owner}/{repo}/issues/{n}/comments --method POST …`                             |
+| Find the PR the bot opened                   | `ai-git gh-api "repos/{owner}/{repo}/pulls?head={owner}:{branch}"` (see Step 1)                      |
 | Review threads, auto-merge, ready-for-review | The proxy's `ccr/…` routes (its 403 message lists them), not GraphQL                                 |
+
+In a cloud session every PR you create is authored by the human who owns the session, who then cannot review it. Where the repository has the `open-pr` workflow (`.github/workflows/aif-open-pr.yml`, installed by `aif install -I open-pr`), do not create the PR yourself: see Step 1.
 
 GitHub-side actions in cloud carry the proxy's identity, not the `ai-git` token's.
 
 ## Steps
 
-### Step 1 — Subscribe, then act on each wake
+### Step 1 — Open the PR, subscribe, then act on each wake
 
-After opening a PR, subscribe to its activity with the `pr_follow_through` tools so CI results, reviews, and conflicts wake the session. Run one pass of Steps 2–4 on each event. Without those tools, whoever invoked this skill decides when to re-run it.
+In a cloud session where `.github/workflows/aif-open-pr.yml` (or another workflow using the `open-pr` action) exists, request the PR in a commit message instead of creating it, so the bot opens it and the human can review it. Put this in the message of the last commit before the push, with the text from `skill/pr-authoring`<!-- skill-ref: ignore --> as the body and the `bump:` label where the repository needs one:
+
+```
+PR-Title: <title>
+PR-Label: bump:minor
+PR-Assignee: <the human>
+PR-Reviewer: <the human>
+PR-Body:
+<description>
+PR-End
+```
+
+Push the branch (`claude/**` or `ccr-**`), then find the PR with the table's lookup; allow a minute. If none appears, say so and create it as before. The PR text is not updated by later pushes: edit the PR itself.
+
+After the PR exists, subscribe to its activity with the `pr_follow_through` tools so CI results, reviews, and conflicts wake the session. Run one pass of Steps 2–4 on each event. Without those tools, whoever invoked this skill decides when to re-run it.
 
 ### Step 2 — Merge state
 
@@ -57,6 +74,7 @@ If the PR is green and mergeable there is nothing to report. Otherwise say what 
 
 ## Edge Cases
 
+- **The `open-pr` workflow has no bot token** — it opens nothing and stays green; create the PR as before and tell the human to set the secret `AI_GIT_TOKEN`
 - **`ai-git` is unavailable or has no token** — stop and report; there is no other access path
 - **CI is still running** — report pending, not failed
 - **Green and waiting only on a human reviewer** — say so once and do not nudge
