@@ -60,7 +60,7 @@ describe('.github/actions/open-pr', () => {
 
   it('keeps every input out of the shell text and uses no third-party action', () => {
     assert.doesNotMatch(step.run, /\$\{\{/);
-    assert.equal(step.env.PR_TOKEN, '${{ env.AI_GIT_TOKEN || inputs.token }}');
+    assert.equal(step.env.PR_TOKEN, '${{ env.BOT_TOKEN || inputs.token }}');
   });
 });
 
@@ -74,8 +74,8 @@ describe('the Bitwarden token step', () => {
     assert.match(bws.if, /inputs\.token-secret-id != ''/);
   });
 
-  it('maps the secret ID to AI_GIT_TOKEN, and is the only third-party action', () => {
-    assert.match(bws.with.secrets, /\$\{\{ inputs\.token-secret-id \}\} > AI_GIT_TOKEN/);
+  it('maps the secret ID to BOT_TOKEN, and is the only third-party action', () => {
+    assert.match(bws.with.secrets, /\$\{\{ inputs\.token-secret-id \}\} > BOT_TOKEN/);
     assert.equal(action.runs.steps.filter((s) => 'uses' in s).length, 1);
   });
 });
@@ -102,7 +102,7 @@ describe('the callers of the action', () => {
       own.jobs['open-pr'].steps[1].with,
     ]) {
       assert.equal(inputs['bws-access-token'], '${{ secrets.BWS_ACCESS_TOKEN }}');
-      assert.equal(inputs['token-secret-id'], '${{ vars.AI_GIT_TOKEN_SECRET_ID }}');
+      assert.equal(inputs['token-secret-id'], '${{ vars.BOT_TOKEN_SECRET_ID }}');
       assert.equal(inputs['cloud-region'], "${{ vars.BWS_CLOUD_REGION || 'us' }}");
       assert.ok(!('token' in inputs));
     }

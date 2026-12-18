@@ -52,14 +52,14 @@ runs:
         access_token: ${{ inputs.bws-access-token }}
         cloud_region: ${{ inputs.cloud-region }}
         secrets: |
-          ${{ inputs.token-secret-id }} > AI_GIT_TOKEN
+          ${{ inputs.token-secret-id }} > BOT_TOKEN
 
     - name: Open the pull request
       id: open
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
-        PR_TOKEN: ${{ env.AI_GIT_TOKEN || inputs.token }}
+        PR_TOKEN: ${{ env.BOT_TOKEN || inputs.token }}
         GITHUB_REPOSITORY: ${{ github.repository }}
         BRANCH: ${{ inputs.branch }}
         HEAD_SHA: ${{ inputs.sha }}
