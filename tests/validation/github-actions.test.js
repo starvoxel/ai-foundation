@@ -26,9 +26,9 @@ const MODE_ACTIONS = ['index', 'bundles'];
 const ALL_ACTIONS = readdirSync(ACTIONS_DIR, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
-// `merge` and `cleanup-branches` take inputs; merge-action.test.js and
-// cleanup-branches-action.test.js cover them.
-const OWN_TESTS = ['merge', 'cleanup-branches'];
+// `merge`, `cleanup-branches` and `open-pr` take inputs; merge-action.test.js,
+// cleanup-branches-action.test.js and open-pr-action.test.js cover them.
+const OWN_TESTS = ['merge', 'cleanup-branches', 'open-pr'];
 const actionNames = ALL_ACTIONS.filter((name) => !OWN_TESTS.includes(name));
 
 describe('.github/actions', () => {
