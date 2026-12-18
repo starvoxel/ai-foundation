@@ -5,8 +5,20 @@ description: Open the pull request a pushed branch asks for in its commit messag
 # this action's own checkout (the pinned release), never from the branch. See the README.
 
 inputs:
+  bws-access-token:
+    description: Bitwarden Secrets Manager machine-account access token, able to read only the bot's token secret. With token-secret-id it fetches the bot's token, as aif-update does.
+    required: false
+    default: ""
+  token-secret-id:
+    description: ID of the Bitwarden secret holding the bot's token (an ID, not the token).
+    required: false
+    default: ""
+  cloud-region:
+    description: Bitwarden cloud region, us or eu.
+    required: false
+    default: us
   token:
-    description: The bot's token (a PAT or App token with pull-requests write, issues write and contents read). Empty means do nothing, so a repository without the secret stays green.
+    description: The bot's token itself, for a caller that already has it (a PAT or App token with pull-requests write, issues write and contents read). Used when Bitwarden is not configured. With neither, the action does nothing, so a repository without a token stays green.
     required: false
     default: ""
   branch:
@@ -33,12 +45,21 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Get the bot token
+      if: ${{ inputs.bws-access-token != '' && inputs.token-secret-id != '' }}
+      uses: bitwarden/sm-action@1238aae8fc64b212641190a9227c8a734ab1a793 # v3.0.1
+      with:
+        access_token: ${{ inputs.bws-access-token }}
+        cloud_region: ${{ inputs.cloud-region }}
+        secrets: |
+          ${{ inputs.token-secret-id }} > AI_GIT_TOKEN
+
     - name: Open the pull request
       id: open
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
-        PR_TOKEN: ${{ inputs.token }}
+        PR_TOKEN: ${{ env.AI_GIT_TOKEN || inputs.token }}
         GITHUB_REPOSITORY: ${{ github.repository }}
         BRANCH: ${{ inputs.branch }}
         HEAD_SHA: ${{ inputs.sha }}

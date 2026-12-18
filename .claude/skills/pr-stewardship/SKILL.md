@@ -74,7 +74,7 @@ If the PR is green and mergeable there is nothing to report. Otherwise say what 
 
 ## Edge Cases
 
-- **The `open-pr` workflow has no bot token** — it opens nothing and stays green; create the PR as before and tell the human to set the secret `AI_GIT_TOKEN`
+- **The `open-pr` workflow has no bot token** — it opens nothing and stays green; create the PR as before and tell the human to set the Bitwarden settings the workflow's header names
 - **`ai-git` is unavailable or has no token** — stop and report; there is no other access path
 - **CI is still running** — report pending, not failed
 - **Green and waiting only on a human reviewer** — say so once and do not nudge

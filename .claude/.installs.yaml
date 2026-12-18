@@ -77,7 +77,7 @@ bundles:
       - path: .claude/skills/subagent-prompting/reference/briefs.md
         hash: sha256:38c9dea5aba8c65b0b8df4cd6459cb1c0a007df6ee2df6ec52f1d4290cfc6a4f
       - path: .claude/skills/pr-stewardship/SKILL.md
-        hash: sha256:9bc7110cd0b25b81212525d49fd0e85fd1788e5ffdd06022a62b4084a97d9ea0
+        hash: sha256:64ab4d65e7092526de8ee49879ccfb0ba07369fb66dcef3f43d368d4e01247e9
       - path: .claude/skills/review-severity/SKILL.md
         hash: sha256:fd2ff5cb5e8cd950fe228038dd32ce82bd2c88f9dd1e885b790a2ca43d701b55
       - path: .claude/skills/review-severity/reference/template.md
@@ -120,7 +120,7 @@ bundles:
       skills/pr-authoring/SKILL.md: sha256:dc5e898ad4cd5e2986a6b4b5cc29b309de5a55071941fc1d9ad80954feaf88e5
       skills/subagent-prompting/SKILL.md: sha256:9020e2cd4e33e4200d940c5d1da3b6932717a54afe3a01de8af697b3d5c0fde8
       skills/subagent-prompting/reference/briefs.md: sha256:38c9dea5aba8c65b0b8df4cd6459cb1c0a007df6ee2df6ec52f1d4290cfc6a4f
-      skills/pr-stewardship/SKILL.md: sha256:9bc7110cd0b25b81212525d49fd0e85fd1788e5ffdd06022a62b4084a97d9ea0
+      skills/pr-stewardship/SKILL.md: sha256:64ab4d65e7092526de8ee49879ccfb0ba07369fb66dcef3f43d368d4e01247e9
       skills/review-severity/SKILL.md: sha256:fd2ff5cb5e8cd950fe228038dd32ce82bd2c88f9dd1e885b790a2ca43d701b55
       skills/review-severity/reference/template.md: sha256:b6cb1e9955531159c56ca1cb036ddc34987d38721668f4a8ebdde5620b62b1e5
       skills/findings/SKILL.md: sha256:a38028803600674fa23da196c6ead139c91350ee72b738c0a34bebc5f062460c

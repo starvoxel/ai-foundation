@@ -6,9 +6,12 @@ name: AIF open PR
 # the bot's token, sets its labels, assignee and reviewers, and does nothing if one is already open.
 # Installed by `aif install -I open-pr`; the pin below is bumped by Dependabot's github-actions ecosystem.
 #
-# Needs the repository secret AI_GIT_TOKEN: the bot's token with pull-requests write, issues write and
-# contents read. Without it the job does nothing and stays green. Edit `branches:` to the prefixes your
-# sessions push to. A token other than the job token also means CI runs on the PR it opens.
+# The bot's token (the same one `ai-git` uses: pull-requests write, issues write, contents read) is kept
+# in Bitwarden Secrets Manager, like aif-update's. Set in the repository's Actions settings: the secret
+# BWS_ACCESS_TOKEN (a machine account that can read only that one secret), the variable
+# AI_GIT_TOKEN_SECRET_ID (the Bitwarden secret's ID, not the token) and, off the US cloud,
+# BWS_CLOUD_REGION. Without them the job does nothing and stays green. Edit `branches:` to the
+# prefixes your sessions push to. A token other than the job token also means CI runs on the PR it opens.
 on:
   push:
     branches:
@@ -31,4 +34,6 @@ jobs:
       - name: Open the pull request
         uses: starvoxel/ai-foundation/.github/actions/open-pr@{{AIF_SHA}} # {{AIF_VERSION}}
         with:
-          token: ${{ secrets.AI_GIT_TOKEN }}
+          bws-access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          token-secret-id: ${{ vars.AI_GIT_TOKEN_SECRET_ID }}
+          cloud-region: ${{ vars.BWS_CLOUD_REGION || 'us' }}

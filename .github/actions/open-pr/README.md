@@ -22,12 +22,17 @@ PR-End
 
 ## Inputs
 
-| Input    | Default                   | Meaning                                                                                                    |
-| -------- | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `token`  | empty                     | The bot's token. Empty: the action logs a notice and does nothing, so a repository without it stays green. |
-| `branch` | `github.ref_name`         | The pushed branch.                                                                                         |
-| `sha`    | `github.sha`              | The pushed commit, whose history is searched for a request.                                                |
-| `base`   | the repo's default branch | Base branch of the PR.                                                                                     |
+| Input              | Default                   | Meaning                                                                                           |
+| ------------------ | ------------------------- | ------------------------------------------------------------------------------------------------- |
+| `bws-access-token` | empty                     | Bitwarden Secrets Manager machine-account access token, able to read only the bot's token secret. |
+| `token-secret-id`  | empty                     | ID of the Bitwarden secret holding the bot's token (an ID, not the token).                        |
+| `cloud-region`     | `us`                      | Bitwarden cloud region, `us` or `eu`.                                                             |
+| `token`            | empty                     | The bot's token itself, for a caller that already has it. Used when Bitwarden is not configured.  |
+| `branch`           | `github.ref_name`         | The pushed branch.                                                                                |
+| `sha`              | `github.sha`              | The pushed commit, whose history is searched for a request.                                       |
+| `base`             | the repo's default branch | Base branch of the PR.                                                                            |
+
+With no token at all the action logs a notice and does nothing, so a repository without one stays green.
 
 Outputs: `pr-number` and `pr-url`, empty when no PR was opened.
 
@@ -35,13 +40,13 @@ Outputs: `pr-number` and `pr-url`, empty when no PR was opened.
 
 1. Trigger on `push` to the branches your sessions use (`claude/**`, `ccr-**` in the installed file), with `permissions: {}`: the job token is not used.
 2. Serialise runs per branch, cancelling none, so two quick pushes never open two PRs.
-3. The repository secret `AI_GIT_TOKEN`: the bot account's token. A fine-grained PAT needs the repository selected with **Pull requests: write**, **Issues: write** (labels, assignees) and **Contents: read**; a classic PAT needs `repo`. The bot must be a collaborator with write access, and the assignee and reviewer must have access too.
+3. The bot's token in Bitwarden Secrets Manager (the `ai-git` token), fetched with `bitwarden/sm-action` as `aif-update` does: the repository secret `BWS_ACCESS_TOKEN`, the variable `AI_GIT_TOKEN_SECRET_ID` and, off the US cloud, `BWS_CLOUD_REGION`. The token The token: a fine-grained PAT needs the repository selected with **Pull requests: write**, **Issues: write** (labels, assignees) and **Contents: read**; a classic PAT needs `repo`. The bot must be a collaborator with write access, and the assignee and reviewer must have access too.
 4. The `bump:*` labels, where the merge bot is used, must exist; a missing label is created with default colours.
 
 ## Limits
 
 - **CI runs on the PR.** Events caused by the job's own `GITHUB_TOKEN` never start workflows, but this PR is opened with the bot's own token, so `pull_request` workflows start normally.
-- **Whoever can push a branch can read the secret.** A `push` workflow runs the version of the file on the pushed branch, so anyone with write access can change it to print `AI_GIT_TOKEN`. That is no more than a write-access person can do already, but give the bot only the permissions above and nothing org-wide, and use an environment secret with required branches if write access is wide.
+- **Whoever can push a branch can read the secrets.** A `push` workflow runs the version of the file on the pushed branch, so anyone with write access can change it to print the Bitwarden access token or the bot's token. That is no more than a write-access person can do already, but give the bot only the permissions above and nothing org-wide, and make the Bitwarden machine account read only that one secret, and use an environment secret if write access is wide.
 - **The PR text is set once.** Later commits do not update it.
 - **Labels, assignee and reviewers are best effort**: a failure is a workflow warning, and the PR stays open.
 - **The author cannot review its own PR**, so the reviewer must not be the bot.

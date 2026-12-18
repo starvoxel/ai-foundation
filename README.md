@@ -103,7 +103,7 @@ Every project that uses ai-foundation wants the same files: git hooks that rebui
 - A second run changes nothing. A file you edited is never overwritten without `--force`, and a target that crosses a symlink is always refused.
 - The workflows are thin callers of AIF's actions, pinned to the latest release tag in your ai-foundation checkout (`--pin <sha> --pin-version <vX.Y.Z>` overrides). Dependabot bumps the pins; a bumped pin is not an edit. A bare `aif install --update` refreshes only the hooks and the session script; re-run `-I <name>` to refresh a workflow.
 - `cleanup` deletes stale branches twice a week and is tuned with optional `CLEANUP_*` repository or organisation variables (listed in `.github/actions/cleanup-branches/README.md`), never by editing the file.
-- `open-pr` opens the PR as the bot, so its owner can review it: a cloud session pushes a `claude/**` or `ccr-**` branch whose commit message has a `PR-Title:` request (format in `.github/actions/open-pr/README.md`) and the workflow opens it with the repository secret `AI_GIT_TOKEN`. Without the secret it does nothing.
+- `open-pr` opens the PR as the bot, so its owner can review it: a cloud session pushes a `claude/**` or `ccr-**` branch whose commit message has a `PR-Title:` request (format in `.github/actions/open-pr/README.md`) and the workflow opens it with the bot token it fetches from Bitwarden (secret `BWS_ACCESS_TOKEN`, variable `AI_GIT_TOKEN_SECRET_ID`, as `update` does). Without them it does nothing.
 - `dependabot.yml`, `ci.yml` and `.claude/settings.json` are yours: the command prints what to add.
 
 Details: `docs/architecture/05_08_project_integrations.md`.

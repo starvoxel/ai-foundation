@@ -21,7 +21,8 @@ import YAML from 'yaml';
 const ROOT = resolve(import.meta.dirname, '../..');
 const DIR = resolve(ROOT, '.github/actions/open-pr');
 const action = YAML.parse(readFileSync(resolve(DIR, 'action.yml'), 'utf8'));
-const step = action.runs.steps[0];
+const text = readFileSync(resolve(DIR, 'action.yml'), 'utf8');
+const step = action.runs.steps[1];
 
 const template = readFileSync(resolve(ROOT, 'lib/integrations/assets/aif-open-pr.yml'), 'utf8');
 const caller = YAML.parse(
@@ -37,7 +38,15 @@ describe('.github/actions/open-pr', () => {
   });
 
   it('takes the documented inputs, all optional, and exposes the PR it opened', () => {
-    assert.deepEqual(Object.keys(action.inputs), ['token', 'branch', 'sha', 'base']);
+    assert.deepEqual(Object.keys(action.inputs), [
+      'bws-access-token',
+      'token-secret-id',
+      'cloud-region',
+      'token',
+      'branch',
+      'sha',
+      'base',
+    ]);
     for (const input of Object.values(action.inputs)) assert.equal(input.required, false);
     assert.deepEqual(Object.keys(action.outputs), ['pr-number', 'pr-url']);
   });
@@ -51,8 +60,23 @@ describe('.github/actions/open-pr', () => {
 
   it('keeps every input out of the shell text and uses no third-party action', () => {
     assert.doesNotMatch(step.run, /\$\{\{/);
-    assert.equal(step.env.PR_TOKEN, '${{ inputs.token }}');
-    assert.ok(action.runs.steps.every((s) => !('uses' in s)));
+    assert.equal(step.env.PR_TOKEN, '${{ env.AI_GIT_TOKEN || inputs.token }}');
+  });
+});
+
+describe('the Bitwarden token step', () => {
+  const bws = action.runs.steps[0];
+
+  it('runs only when both Bitwarden inputs are set, pinned to a SHA with a release comment', () => {
+    assert.match(bws.uses, /^bitwarden\/sm-action@[0-9a-f]{40}$/);
+    assert.match(text, new RegExp(`uses: ${bws.uses} # v\\d+\\.\\d+\\.\\d+\\s*$`, 'm'));
+    assert.match(bws.if, /inputs\.bws-access-token != ''/);
+    assert.match(bws.if, /inputs\.token-secret-id != ''/);
+  });
+
+  it('maps the secret ID to AI_GIT_TOKEN, and is the only third-party action', () => {
+    assert.match(bws.with.secrets, /\$\{\{ inputs\.token-secret-id \}\} > AI_GIT_TOKEN/);
+    assert.equal(action.runs.steps.filter((s) => 'uses' in s).length, 1);
   });
 });
 
@@ -72,9 +96,16 @@ describe('the callers of the action', () => {
     }
   });
 
-  it('pass the bot token from the AI_GIT_TOKEN secret', () => {
-    assert.equal(caller.jobs['open-pr'].steps[0].with.token, '${{ secrets.AI_GIT_TOKEN }}');
-    assert.equal(own.jobs['open-pr'].steps[1].with.token, '${{ secrets.AI_GIT_TOKEN }}');
+  it('pass the Bitwarden settings, never the bot token itself', () => {
+    for (const inputs of [
+      caller.jobs['open-pr'].steps[0].with,
+      own.jobs['open-pr'].steps[1].with,
+    ]) {
+      assert.equal(inputs['bws-access-token'], '${{ secrets.BWS_ACCESS_TOKEN }}');
+      assert.equal(inputs['token-secret-id'], '${{ vars.AI_GIT_TOKEN_SECRET_ID }}');
+      assert.equal(inputs['cloud-region'], "${{ vars.BWS_CLOUD_REGION || 'us' }}");
+      assert.ok(!('token' in inputs));
+    }
   });
 
   it('use the pin line Dependabot owns in the template, and the local action in this repo', () => {
