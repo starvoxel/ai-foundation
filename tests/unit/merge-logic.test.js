@@ -51,6 +51,9 @@ const {
   verifyVersionOnly,
   versionCommitMessage,
 } = await import(LOGIC);
+const { SHIPPED_DIRS } = await import(
+  pathToFileURL(resolve(import.meta.dirname, '../../.github/scripts/version-bump-logic.mjs')).href
+);
 
 /** A PR that passes every gate; tests override one field to break it. */
 function gateInput(overrides = {}) {
@@ -840,10 +843,17 @@ describe('parseVersionPaths', () => {
     assert.deepEqual(parseVersionPaths(' , '), []);
   });
 
-  it('rejects absolute, parent, and glob entries', () => {
-    for (const bad of ['/lib', 'lib/../x', '..', 'lib/*', 'a?b', 'a{b,c}', 'a\\b']) {
-      assert.throws(() => parseVersionPaths(bad), /plain relative directory/, bad);
+  it('rejects absolute, parent, and glob entries other than `*`', () => {
+    for (const bad of ['/lib', 'lib/../x', '..', 'a?b', 'a[b]', 'a{b,c}', 'a\\b']) {
+      assert.throws(() => parseVersionPaths(bad), /relative directory/, bad);
     }
+  });
+
+  it('accepts `*` patterns, and every path this repository ships', () => {
+    assert.deepEqual(parseVersionPaths('.github/scripts/merge*.mjs'), [
+      '.github/scripts/merge*.mjs',
+    ]);
+    assert.deepEqual(parseVersionPaths(SHIPPED_DIRS.join(',')), SHIPPED_DIRS);
   });
 });
 

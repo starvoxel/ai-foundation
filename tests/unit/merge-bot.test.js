@@ -1271,7 +1271,7 @@ describe('run, a project without versioned releases', () => {
     const { api } = fakeApi();
     await assert.rejects(
       run({ env: env({ VERSION_PATHS: 'lib,../x' }), api, log: quiet }),
-      /plain relative directory/,
+      /relative directory/,
     );
   });
 });
