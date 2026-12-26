@@ -30,7 +30,7 @@ inputs:
     required: false
     default: ${{ github.sha }}
   base:
-    description: Base branch of the PR. Empty means the repository's default branch.
+    description: Base branch of the PR when the request has no PR-Base line. Empty means the repository's default branch.
     required: false
     default: ""
 

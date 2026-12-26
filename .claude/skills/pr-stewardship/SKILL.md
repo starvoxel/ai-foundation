@@ -1,6 +1,6 @@
 ---
 name: 'pr-stewardship'
-version: '1.1.0'
+version: '1.2.0'
 description: 'Drives an open pull request to a green, mergeable state — checking merge conflicts, CI, and review feedback on each pass, and fixing or reporting what blocks it.'
 ---
 
@@ -35,6 +35,8 @@ In a cloud session where `.github/workflows/aif-open-pr.yml` (or another workflo
 
 ```
 PR-Title: <title>
+PR-Branch: <the branch you push>
+PR-Base: <parent branch, stacked PRs only>
 PR-Label: bump:minor
 PR-Assignee: <the human>
 PR-Reviewer: <the human>
@@ -42,6 +44,8 @@ PR-Body:
 <description>
 PR-End
 ```
+
+`PR-Branch` is required and must match the pushed branch exactly: a request without it, or inherited from a parent branch, is ignored. Omit `PR-Base` unless the PR is stacked on another unmerged branch.
 
 Push the branch (`claude/**` or `ccr-**`), then find the PR with the table's lookup; allow a minute. If none appears, say so and create it as before. The PR text is not updated by later pushes: edit the PR itself.
 

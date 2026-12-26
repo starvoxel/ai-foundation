@@ -10,12 +10,13 @@
 
 /**
  * The I/O wrapper of the `open-pr` action. A cloud session pushes a branch whose commit message
- * carries a `PR-Title:` request (see open-pr-logic.mjs); this opens the PR with the bot's token, so
- * the bot, not the person who owns the session, is the author, then sets labels, assignee and
- * reviewers. A PR for the branch that is already open is left alone.
+ * carries a `PR-Title:` request naming that branch (see open-pr-logic.mjs); this opens the PR with
+ * the bot's token, so the bot, not the person who owns the session, is the author, then sets labels,
+ * assignee and reviewers. A PR for the branch that is already open is left alone.
  *
  * Input (environment): PR_TOKEN (the bot's token; empty means do nothing), GITHUB_REPOSITORY
- * (`owner/repo`), BRANCH, HEAD_SHA, BASE (optional; default branch when empty), GITHUB_OUTPUT.
+ * (`owner/repo`), BRANCH, HEAD_SHA, BASE (optional; default branch when empty; a request's
+ * `PR-Base:` wins over it), GITHUB_OUTPUT.
  *
  * Labels, assignee and reviewers are best effort: a failure is a warning, never a failed run, since
  * the PR already exists.
@@ -24,7 +25,7 @@
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-import { pickPrRequest } from './open-pr-logic.mjs';
+import { describeBranch, isBranchName, pickPrRequest } from './open-pr-logic.mjs';
 
 const API = 'https://api.github.com';
 const MAX_ERROR_DETAIL = 300;
@@ -33,7 +34,8 @@ const MAX_ERROR_DETAIL = 300;
  * A GitHub REST call. The token is sent only as a header and never logged.
  * @param {string} token
  * @param {typeof fetch} [fetchImpl] - Injectable for tests
- * @returns {(method: string, path: string, body?: unknown) => Promise<any>}
+ * @returns {(method: string, path: string, body?: unknown) => Promise<any>} Rejects with an Error
+ *   carrying the HTTP `status` when GitHub refuses the call
  */
 export function createApi(token, fetchImpl = fetch) {
   return async (method, path, body) => {
@@ -52,12 +54,45 @@ export function createApi(token, fetchImpl = fetch) {
       const data = await response.json().catch(() => null);
       const detail =
         typeof data?.message === 'string' ? data.message.slice(0, MAX_ERROR_DETAIL) : '';
-      throw new Error(
+      const error = new Error(
         `GitHub ${method} ${path} failed: ${response.status}${detail ? `: ${detail}` : ''}`,
       );
+      throw Object.assign(error, { status: response.status });
     }
     return response.status === 204 ? null : response.json();
   };
+}
+
+/**
+ * The base to open the PR against: the one the request names when it can be used, otherwise the
+ * fallback with a warning, since a parent that merged and was deleted is the usual reason.
+ * @param {object} input
+ * @param {string} input.wanted - The request's `PR-Base:`, empty when it has none
+ * @param {string} input.fallback
+ * @param {string} input.branch
+ * @param {string} input.repo
+ * @param {(method: string, path: string, body?: unknown) => Promise<any>} input.api
+ * @param {(line: string) => void} input.log
+ * @returns {Promise<string>}
+ */
+async function resolveBase({ wanted, fallback, branch, repo, api, log }) {
+  if (wanted === '' || wanted === fallback) return fallback;
+  let problem;
+  if (!isBranchName(wanted)) problem = 'cannot be used';
+  else if (wanted === branch) problem = 'is the pushed branch itself';
+  else {
+    try {
+      await api('GET', `/repos/${repo}/branches/${encodeURIComponent(wanted)}`);
+      return wanted;
+    } catch (err) {
+      if (err.status !== 404) throw err;
+      problem = 'does not exist (merged and deleted?)';
+    }
+  }
+  log(
+    `::warning::PR-Base ${describeBranch(wanted)} ${problem}, so the PR is opened against ${fallback}.`,
+  );
+  return fallback;
 }
 
 /**
@@ -81,8 +116,8 @@ export async function run({ env, api, log = console.log, setOutput = () => {} })
     throw new Error('GITHUB_REPOSITORY, BRANCH and a 40-character HEAD_SHA are required');
   }
 
-  const base = env.BASE || (await api('GET', `/repos/${repo}`)).default_branch;
-  if (branch === base) {
+  const defaultBase = env.BASE || (await api('GET', `/repos/${repo}`)).default_branch;
+  if (branch === defaultBase) {
     log(`${branch} is the base branch: nothing to open.`);
     return null;
   }
@@ -96,12 +131,31 @@ export async function run({ env, api, log = console.log, setOutput = () => {} })
     return null;
   }
 
-  const compare = await api('GET', `/repos/${repo}/compare/${encodeURIComponent(base)}...${sha}`);
-  const request = pickPrRequest(compare.commits ?? []);
+  const compare = await api(
+    'GET',
+    `/repos/${repo}/compare/${encodeURIComponent(defaultBase)}...${sha}`,
+  );
+  const { request, ignored } = pickPrRequest(compare.commits ?? [], branch);
+  for (const { sha: commit, branch: other } of ignored) {
+    log(
+      other === ''
+        ? `::warning::Ignored the PR request in commit ${commit}: it has no PR-Branch: line. ` +
+            `If it is for this branch, repeat it in a new commit with "PR-Branch: ${branch}".`
+        : `Ignored the PR request in commit ${commit}: it is for ${describeBranch(other)}, not ${branch}.`,
+    );
+  }
   if (!request) {
-    log(`No commit on ${branch} has a PR-Title: line, so no pull request is opened yet.`);
+    log(`No commit on ${branch} has a PR request naming it, so no pull request is opened yet.`);
     return null;
   }
+  const base = await resolveBase({
+    wanted: request.base,
+    fallback: defaultBase,
+    branch,
+    repo,
+    api,
+    log,
+  });
 
   const pr = await api('POST', `/repos/${repo}/pulls`, {
     title: request.title,
