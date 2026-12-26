@@ -6,10 +6,12 @@ Normally you do not write the workflow by hand: `aif install -I open-pr` writes 
 
 ## Asking for a PR
 
-Put a request in any commit message on the branch before the push. The newest commit that has one wins; a branch with none gets no PR.
+Put a request in any commit message on the branch before the push. The newest commit with a request that names the pushed branch wins; a branch with none gets no PR.
 
 ```
 PR-Title: Add the thing
+PR-Branch: claude/add-the-thing
+PR-Base: claude/the-parent
 PR-Label: bump:minor
 PR-Assignee: octocat
 PR-Reviewer: octocat
@@ -17,6 +19,11 @@ PR-Body:
 The PR description, as Markdown, up to a line `PR-End` or the end of the message.
 PR-End
 ```
+
+`PR-Title` comes first and the other lines go between it and `PR-Body`.
+
+- `PR-Branch` is required and must be exactly the pushed branch. A branch made from another unmerged branch inherits its parent's request commit; naming the branch keeps that request from opening a duplicate PR. A request for another branch is ignored with a log line; one with no `PR-Branch` (the old format) is ignored with a workflow warning.
+- `PR-Base` is optional: the branch to open against, for a PR stacked on another. Without it the `base` input applies. If it is invalid or no longer exists (the parent merged and was deleted), the PR opens against the `base` input with a warning.
 
 `PR-Label`, `PR-Assignee` and `PR-Reviewer` are optional and repeatable (comma-separated values work too; at most 10 each). Assignees and reviewers must be valid GitHub logins with access to the repository. If a PR is already open for the branch the push changes nothing, and the PR text is not updated: edit the PR itself. Closing it and pushing again opens a new one.
 
@@ -30,7 +37,7 @@ PR-End
 | `token`            | empty                     | The bot's token itself, for a caller that already has it. Used when Bitwarden is not configured.  |
 | `branch`           | `github.ref_name`         | The pushed branch.                                                                                |
 | `sha`              | `github.sha`              | The pushed commit, whose history is searched for a request.                                       |
-| `base`             | the repo's default branch | Base branch of the PR.                                                                            |
+| `base`             | the repo's default branch | Base branch of the PR when the request has no `PR-Base`.                                          |
 
 With no token at all the action logs a notice and does nothing, so a repository without one stays green.
 
@@ -40,7 +47,7 @@ Outputs: `pr-number` and `pr-url`, empty when no PR was opened.
 
 1. Trigger on `push` to the branches your sessions use (`claude/**`, `ccr-**` in the installed file), with `permissions: {}`: the job token is not used.
 2. Serialise runs per branch, cancelling none, so two quick pushes never open two PRs.
-3. The bot's token in Bitwarden Secrets Manager (the `ai-git` token), fetched with `bitwarden/sm-action` as `aif-update` does: the repository secret `BWS_ACCESS_TOKEN`, the variable `AIF_BOT_TOKEN_SECRET_ID` (the deprecated `BOT_TOKEN_SECRET_ID` and `AIF_UPDATE_TOKEN_SECRET_ID` still work as fallbacks in the installed caller) and, off the US cloud, `BWS_CLOUD_REGION`. The token The token: a fine-grained PAT needs the repository selected with **Pull requests: write**, **Issues: write** (labels, assignees) and **Contents: read**; a classic PAT needs `repo`. The bot must be a collaborator with write access, and the assignee and reviewer must have access too.
+3. The bot's token in Bitwarden Secrets Manager (the `ai-git` token), fetched with `bitwarden/sm-action` as `aif-update` does: the repository secret `BWS_ACCESS_TOKEN`, the variable `AIF_BOT_TOKEN_SECRET_ID` (the deprecated `BOT_TOKEN_SECRET_ID` and `AIF_UPDATE_TOKEN_SECRET_ID` still work as fallbacks in the installed caller) and, off the US cloud, `BWS_CLOUD_REGION`. The token: a fine-grained PAT needs the repository selected with **Pull requests: write**, **Issues: write** (labels, assignees) and **Contents: read**; a classic PAT needs `repo`. The bot must be a collaborator with write access, and the assignee and reviewer must have access too.
 4. The `bump:*` labels, where the merge bot is used, must exist; a missing label is created with default colours.
 
 ## Limits

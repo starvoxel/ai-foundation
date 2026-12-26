@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const { parsePrRequest, pickPrRequest, TITLE_MAX } = await import(
+const { isBranchName, parsePrRequest, pickPrRequest, TITLE_MAX } = await import(
   pathToFileURL(resolve(import.meta.dirname, '../../.github/scripts/open-pr-logic.mjs')).href
 );
 
@@ -23,6 +23,8 @@ describe('parsePrRequest', () => {
       'Add the thing',
       '',
       'PR-Title: Add the thing',
+      'PR-Branch: claude/thing',
+      'PR-Base:  claude/parent ',
       'PR-Label: bump:minor, needs review',
       'PR-Label: bump:minor',
       'PR-Assignee: octocat',
@@ -36,6 +38,8 @@ describe('parsePrRequest', () => {
     ].join('\n');
     assert.deepEqual(parsePrRequest(message), {
       title: 'Add the thing',
+      branch: 'claude/thing',
+      base: 'claude/parent',
       body: '## Summary\n\nWhy.',
       labels: ['bump:minor', 'needs review'],
       assignees: ['octocat'],
@@ -46,6 +50,11 @@ describe('parsePrRequest', () => {
   it('returns null without a PR-Title, or with an empty one', () => {
     assert.equal(parsePrRequest('Just a commit'), null);
     assert.equal(parsePrRequest('PR-Title:   '), null);
+  });
+
+  it('leaves branch and base empty when the request has neither', () => {
+    const { branch, base } = parsePrRequest('PR-Title: T');
+    assert.deepEqual({ branch, base }, { branch: '', base: '' });
   });
 
   it('takes the body to the end of the message when there is no PR-End, and handles CRLF', () => {
@@ -70,20 +79,59 @@ describe('parsePrRequest', () => {
   });
 });
 
-describe('pickPrRequest', () => {
-  const commit = (message) => ({ commit: { message } });
-
-  it('uses the newest commit that has a request', () => {
-    const picked = pickPrRequest([
-      commit('PR-Title: old'),
-      commit('PR-Title: new'),
-      commit('fix typo'),
-    ]);
-    assert.equal(picked.title, 'new');
+describe('isBranchName', () => {
+  it('accepts ordinary branch names', () => {
+    for (const name of ['main', 'claude/add-x', 'release/1.2', 'fix#3']) {
+      assert.equal(isBranchName(name), true, name);
+    }
   });
 
-  it('returns null when no commit has one', () => {
-    assert.equal(pickPrRequest([commit('a'), {}]), null);
-    assert.equal(pickPrRequest([]), null);
+  it('refuses empty, over-long, path-like and git-forbidden names', () => {
+    const bad = ['', 'x'.repeat(256), '.', '..', 'a/../b', 'a/.b', '/a', 'a/', 'a//b', '-a', 'a b'];
+    for (const name of [...bad, 'a:b', 'a?b', 'a\\b', 'a[b', 'a\u0007b']) {
+      assert.equal(isBranchName(name), false, name);
+    }
+  });
+});
+
+describe('pickPrRequest', () => {
+  const commit = (message, sha) => ({ sha, commit: { message } });
+  const asks = (title, branch) => `PR-Title: ${title}\nPR-Branch: ${branch}`;
+
+  it('uses the newest commit that has a request for the branch', () => {
+    const { request, ignored } = pickPrRequest(
+      [commit(asks('old', 'b')), commit(asks('new', 'b')), commit('fix typo')],
+      'b',
+    );
+    assert.equal(request.title, 'new');
+    assert.deepEqual(ignored, []);
+  });
+
+  it('passes over a request inherited from a parent branch', () => {
+    const inherited = commit(asks('parent', 'claude/parent'), '1234567890');
+    assert.deepEqual(pickPrRequest([inherited, commit('work')], 'claude/child'), {
+      request: null,
+      ignored: [{ sha: '1234567', branch: 'claude/parent' }],
+    });
+  });
+
+  it('finds an older request for the branch behind a newer one for another', () => {
+    const { request } = pickPrRequest([commit(asks('mine', 'b')), commit(asks('other', 'c'))], 'b');
+    assert.equal(request.title, 'mine');
+  });
+
+  it('compares branch names exactly', () => {
+    assert.equal(pickPrRequest([commit(asks('t', 'claude/X'))], 'claude/x').request, null);
+  });
+
+  it('ignores a request that names no branch', () => {
+    const { request, ignored } = pickPrRequest([commit('PR-Title: old format', 'abcdef012')], 'b');
+    assert.equal(request, null);
+    assert.deepEqual(ignored, [{ sha: 'abcdef0', branch: '' }]);
+  });
+
+  it('returns no request when no commit has one', () => {
+    assert.deepEqual(pickPrRequest([commit('a'), {}], 'b'), { request: null, ignored: [] });
+    assert.deepEqual(pickPrRequest([], 'b'), { request: null, ignored: [] });
   });
 });

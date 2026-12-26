@@ -21,6 +21,7 @@ const SHA = 'a'.repeat(40);
 const env = { PR_TOKEN: 't', GITHUB_REPOSITORY: 'o/r', BRANCH: 'claude/x', HEAD_SHA: SHA };
 const REQUEST = [
   'PR-Title: Add x',
+  'PR-Branch: claude/x',
   'PR-Label: bump:minor',
   'PR-Assignee: jo',
   'PR-Reviewer: jo',
@@ -95,6 +96,62 @@ describe('run', () => {
     assert.ok(!none.calls.some((c) => c.method === 'POST'));
   });
 
+  it('opens no PR from a request inherited from a parent branch', async () => {
+    const message = REQUEST.replace('claude/x', 'claude/parent');
+    const { api, calls } = fake(
+      happy({ [COMPARE]: { commits: [{ sha: SHA, commit: { message } }] } }),
+    );
+    const logs = [];
+    assert.equal(await run({ env, api, log: (l) => logs.push(l) }), null);
+    assert.ok(!calls.some((c) => c.method === 'POST'));
+    assert.ok(logs.some((l) => l.includes('it is for claude/parent')));
+    assert.ok(!logs.some((l) => l.startsWith('::warning::')));
+  });
+
+  it('ignores a request with no PR-Branch, with a warning that says what to add', async () => {
+    const message = 'PR-Title: Add x\nPR-Body:\nWhy.';
+    const { api, calls } = fake(
+      happy({ [COMPARE]: { commits: [{ sha: SHA, commit: { message } }] } }),
+    );
+    const logs = [];
+    assert.equal(await run({ env, api, log: (l) => logs.push(l) }), null);
+    assert.ok(!calls.some((c) => c.method === 'POST'));
+    assert.ok(logs.some((l) => l.startsWith('::warning::') && l.includes('PR-Branch: claude/x')));
+  });
+
+  describe('with a PR-Base', () => {
+    const PARENT = 'GET /repos/o/r/branches/claude%2Fparent';
+    /** Run with the given PR-Base; returns the base the PR was opened with, and the log. */
+    const openWith = async (base, extra = {}) => {
+      const message = REQUEST.replace('PR-Label', `PR-Base: ${base}\nPR-Label`);
+      const { api, calls } = fake(
+        happy({ [COMPARE]: { commits: [{ commit: { message } }] }, ...extra }),
+      );
+      const logs = [];
+      await run({ env, api, log: (l) => logs.push(l) });
+      const post = calls.find((c) => c.method === 'POST' && c.path === '/repos/o/r/pulls');
+      return { base: post.body.base, warned: logs.some((l) => l.startsWith('::warning::PR-Base')) };
+    };
+
+    it('opens against that branch', async () => {
+      const result = await openWith('claude/parent', { [PARENT]: { name: 'claude/parent' } });
+      assert.deepEqual(result, { base: 'claude/parent', warned: false });
+    });
+
+    it('falls back to the default base, with a warning, when it is gone or unusable', async () => {
+      const gone = { [PARENT]: Object.assign(new Error('404'), { status: 404 }) };
+      const fallback = { base: 'main', warned: true };
+      assert.deepEqual(await openWith('claude/parent', gone), fallback);
+      assert.deepEqual(await openWith('../../x'), fallback);
+      assert.deepEqual(await openWith('claude/x'), fallback);
+    });
+
+    it('fails, opening nothing, when the lookup fails for another reason', async () => {
+      const down = { [PARENT]: Object.assign(new Error('503'), { status: 503 }) };
+      await assert.rejects(openWith('claude/parent', down), /503/);
+    });
+  });
+
   it('does nothing on the base branch', async () => {
     const { api, calls } = fake(happy());
     assert.equal(await run({ env: { ...env, BRANCH: 'main' }, api, log() {} }), null);
@@ -126,7 +183,10 @@ describe('createApi', () => {
       seen = init;
       return { ok: false, status: 422, json: async () => ({ message: 'Validation Failed' }) };
     });
-    await assert.rejects(api('POST', '/x', { a: 1 }), /422: Validation Failed/);
+    await assert.rejects(api('POST', '/x', { a: 1 }), {
+      status: 422,
+      message: /422: Validation Failed/,
+    });
     assert.equal(seen.headers.Authorization, 'Bearer secret');
   });
 });
