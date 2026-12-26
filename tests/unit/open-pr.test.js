@@ -119,6 +119,18 @@ describe('run', () => {
     assert.ok(logs.some((l) => l.startsWith('::warning::') && l.includes('PR-Branch: claude/x')));
   });
 
+  it('never logs a branch or base value that is not a branch name', async () => {
+    const evil = 'q ##[set-output name=pr-url]https://evil';
+    const other = REQUEST.replace('claude/x', evil);
+    const mine = REQUEST.replace('PR-Label', `PR-Base: ${evil}\nPR-Label`);
+    const commits = [mine, other].map((message) => ({ sha: SHA, commit: { message } }));
+    const logs = [];
+    const { api } = fake(happy({ [COMPARE]: { commits } }));
+    await run({ env, api, log: (l) => logs.push(l) });
+    assert.equal(logs.filter((l) => l.includes('(invalid branch name)')).length, 2);
+    assert.ok(!logs.join('\n').includes('##['));
+  });
+
   describe('with a PR-Base', () => {
     const PARENT = 'GET /repos/o/r/branches/claude%2Fparent';
     /** Run with the given PR-Base; returns the base the PR was opened with, and the log. */

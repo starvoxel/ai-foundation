@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const { isBranchName, parsePrRequest, pickPrRequest, TITLE_MAX } = await import(
+const { describeBranch, isBranchName, parsePrRequest, pickPrRequest, TITLE_MAX } = await import(
   pathToFileURL(resolve(import.meta.dirname, '../../.github/scripts/open-pr-logic.mjs')).href
 );
 
@@ -91,6 +91,14 @@ describe('isBranchName', () => {
     for (const name of [...bad, 'a:b', 'a?b', 'a\\b', 'a[b', 'a\u0007b']) {
       assert.equal(isBranchName(name), false, name);
     }
+  });
+});
+
+describe('describeBranch', () => {
+  it('returns a plausible name and replaces anything else', () => {
+    assert.equal(describeBranch('claude/x'), 'claude/x');
+    assert.equal(describeBranch('##[set-output'), '(invalid branch name)');
+    assert.equal(describeBranch(''), '(invalid branch name)');
   });
 });
 

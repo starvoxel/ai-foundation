@@ -25,7 +25,7 @@
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-import { isBranchName, pickPrRequest } from './open-pr-logic.mjs';
+import { describeBranch, isBranchName, pickPrRequest } from './open-pr-logic.mjs';
 
 const API = 'https://api.github.com';
 const MAX_ERROR_DETAIL = 300;
@@ -78,7 +78,7 @@ export function createApi(token, fetchImpl = fetch) {
 async function resolveBase({ wanted, fallback, branch, repo, api, log }) {
   if (wanted === '' || wanted === fallback) return fallback;
   let problem;
-  if (!isBranchName(wanted)) problem = 'is not a valid branch name';
+  if (!isBranchName(wanted)) problem = 'cannot be used';
   else if (wanted === branch) problem = 'is the pushed branch itself';
   else {
     try {
@@ -89,7 +89,9 @@ async function resolveBase({ wanted, fallback, branch, repo, api, log }) {
       problem = 'does not exist (merged and deleted?)';
     }
   }
-  log(`::warning::PR-Base "${wanted}" ${problem}, so the PR is opened against ${fallback}.`);
+  log(
+    `::warning::PR-Base ${describeBranch(wanted)} ${problem}, so the PR is opened against ${fallback}.`,
+  );
   return fallback;
 }
 
@@ -137,8 +139,9 @@ export async function run({ env, api, log = console.log, setOutput = () => {} })
   for (const { sha: commit, branch: other } of ignored) {
     log(
       other === ''
-        ? `::warning::Ignored the PR request in commit ${commit}: it has no PR-Branch: line. Add "PR-Branch: ${branch}" below PR-Title: in a new commit if it is for this branch.`
-        : `Ignored the PR request in commit ${commit}: it is for ${other}, not ${branch}.`,
+        ? `::warning::Ignored the PR request in commit ${commit}: it has no PR-Branch: line. ` +
+            `If it is for this branch, repeat it in a new commit with "PR-Branch: ${branch}".`
+        : `Ignored the PR request in commit ${commit}: it is for ${describeBranch(other)}, not ${branch}.`,
     );
   }
   if (!request) {
