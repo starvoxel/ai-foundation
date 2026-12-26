@@ -56,7 +56,8 @@ const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 
 /**
  * Whether a value is safe and plausible as a branch name. It becomes part of an API path, so `.` and
- * `..` segments, which a URL parser would resolve, are refused along with the characters git forbids. Not a full git ref-name check.
+ * `..` segments, which a URL parser would resolve, are refused along with the characters git forbids.
+ * Not a full git ref-name check.
  * @param {string} value
  * @returns {boolean}
  */

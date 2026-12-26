@@ -10,9 +10,9 @@
 
 /**
  * The I/O wrapper of the `open-pr` action. A cloud session pushes a branch whose commit message
- * carries a `PR-Title:` request naming that branch (see open-pr-logic.mjs); this opens the PR with the bot's token, so
- * the bot, not the person who owns the session, is the author, then sets labels, assignee and
- * reviewers. A PR for the branch that is already open is left alone.
+ * carries a `PR-Title:` request naming that branch (see open-pr-logic.mjs); this opens the PR with
+ * the bot's token, so the bot, not the person who owns the session, is the author, then sets labels,
+ * assignee and reviewers. A PR for the branch that is already open is left alone.
  *
  * Input (environment): PR_TOKEN (the bot's token; empty means do nothing), GITHUB_REPOSITORY
  * (`owner/repo`), BRANCH, HEAD_SHA, BASE (optional; default branch when empty; a request's
