@@ -51,7 +51,7 @@ bundles:
       - path: .claude/rules/engineering-document-types.md
         hash: sha256:baa7b77c12787592e975d446cbd2a0e4e4c8269f65222e0a85c2ce1e2d9daa18
       - path: .claude/rules/engineering-git-workflow.md
-        hash: sha256:691b4adb553b60fd377b1e8d1468e6e679b65fad319943a0a97d888e1deb80af
+        hash: sha256:e46dad5d136a051d1ea6fb7c5e8e473c6bb8377017a12e7055f9666c02356575
       - path: .claude/skills/oversight/SKILL.md
         hash: sha256:f00c66fc150b81d7be35ad0d9a1aad2af3b9a59a3a3bac08887184441fd122af
       - path: .claude/skills/oversight/scripts/resolve.js
@@ -107,7 +107,7 @@ bundles:
       steering/engineering/core.md: sha256:495a1a12248a8436be9638556c2a76fa00294d049260c3ab98bb26593365791f
       steering/engineering/cross-platform.md: sha256:a6926903e434b7512608db7177e6333cdce7b6cb4e6e64317d507620d09bf9cd
       steering/engineering/document-types.md: sha256:ae7b8438cd36163f3e36b5dc7b043cdb746eab6534d496be8b5686dbb630f01e
-      steering/engineering/git-workflow.md: sha256:35109b7f374faedf3a1577bea3c1c5ab476575db029fe094dd181cce5a95d16f
+      steering/engineering/git-workflow.md: sha256:674947655b76a83526994c1140a813c5bac981c36a424d0592005aedde5f60a1
       skills/oversight/SKILL.md: sha256:f00c66fc150b81d7be35ad0d9a1aad2af3b9a59a3a3bac08887184441fd122af
       skills/oversight/scripts/resolve.js: sha256:8d7cdc8fb52032ae51e662202a9e3dd036851d2cc9ad23395c745016cfff4169
       skills/test-execution/SKILL.md: sha256:aa43c0d6df7752b9bbbd327c97d4de766f22dc565461ffdae29fd769e90e2a21
