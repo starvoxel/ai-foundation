@@ -82,6 +82,7 @@ import {
   REEXEC_GUARD_ENV,
   REEXEC_ARGS_ENV,
   REEXEC_ARGS_TOO_LARGE,
+  REEXEC_STARTED_ENV,
   encodeReexecArgs,
   decodeReexecArgs,
   describeTokenFailure,
@@ -435,6 +436,36 @@ Configuration:
 }
 
 /**
+ * Run the secrets wrapper and tell whether the re-exec'd child got to start.
+ * @param {string} command
+ * @param {string[]} args
+ * @param {Record<string, string|undefined>} env
+ * @param {boolean} track - When false, or when no marker can be made, `started` is always true
+ * @returns {{ result: import('node:child_process').SpawnSyncReturns<Buffer>, started: boolean }}
+ */
+function runWrapper(command, args, env, track) {
+  let dir = null;
+  if (track) {
+    try {
+      dir = mkdtempSync(join(tmpdir(), 'ai-git-run-'));
+    } catch {
+      // No marker: assume the child started, so git can never run twice.
+    }
+  }
+  const marker = dir ? join(dir, 'started') : null;
+  try {
+    const result = spawnSync(command, args, {
+      env: marker ? { ...env, [REEXEC_STARTED_ENV]: marker } : env,
+      stdio: 'inherit',
+      cwd: process.cwd(),
+    });
+    return { result, started: marker ? existsSync(marker) : true };
+  } finally {
+    if (dir) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  }
+}
+
+/**
  * If the configured AI_GIT_TOKEN-equivalent env var is missing, try to
  * resolve it before any git/gh operation runs: re-exec through
  * `secrets.run` (a provider-agnostic run-wrapper, e.g. `bws run
@@ -445,12 +476,15 @@ Configuration:
  * or echoed, only passed via `stdio: 'inherit'` env injection.
  * Returns instead of reporting so each caller applies its own failure
  * policy (token: describeTokenFailure; signing key: describeSigningFailure).
+ * With `reportWrapperFailure`, a wrapper that ends before the child starts is
+ * such a failure too; a command that did start is never run a second time.
  * @param {object} config - Parsed .aiconfig.json
  * @param {string} root - Project root (where .aiconfig.json was found)
  * @param {string|null} envName - Name of the env var to resolve
+ * @param {{ reportWrapperFailure?: boolean }} [options]
  * @returns {{ resolved: boolean, cause: string|null }}
  */
-function resolveSecrets(config, root, envName) {
+function resolveSecrets(config, root, envName, { reportWrapperFailure = false } = {}) {
   if (!envName || process.env[envName]) return { resolved: true, cause: null };
 
   const { run, allowInsecureDotenv } = getSecretsConfig(config);
@@ -475,16 +509,15 @@ function resolveSecrets(config, root, envName) {
         process.env,
       );
       const encodedArgs = encodeReexecArgs(process.argv.slice(2));
-      const result = spawnSync(command, wrapperArgs, {
-        env: { ...process.env, [REEXEC_GUARD_ENV]: '1', [REEXEC_ARGS_ENV]: encodedArgs },
-        stdio: 'inherit',
-        cwd: process.cwd(),
-      });
+      const env = { ...process.env, [REEXEC_GUARD_ENV]: '1', [REEXEC_ARGS_ENV]: encodedArgs };
+      const { result, started } = runWrapper(command, wrapperArgs, env, reportWrapperFailure);
       if (result.error) {
         cause =
           'code' in result.error && result.error.code === 'ENOENT'
             ? `${command} not found on PATH`
             : `secrets.run failed to start: ${result.error.message}`;
+      } else if (!started) {
+        cause = `secrets.run exited with status ${result.status ?? 'unknown'} before git could run`;
       } else {
         process.exit(result.status ?? 1);
       }
@@ -518,10 +551,22 @@ function resolveSecrets(config, root, envName) {
 /**
  * Argv for this invocation. In a secrets-wrapper re-exec child the
  * original arguments arrive as JSON in REEXEC_ARGS_ENV (see
- * resolveSecrets); the variable is removed so git/gh don't inherit it.
+ * resolveSecrets); the variables are removed so git/gh don't inherit them.
+ * Creates the parent's start marker, and stops if it cannot: the parent
+ * would otherwise run the command again.
  * @returns {string[]}
  */
 function getEffectiveArgs() {
+  const marker = process.env[REEXEC_STARTED_ENV];
+  delete process.env[REEXEC_STARTED_ENV];
+  if (marker && isAlreadyWrapped(process.env)) {
+    try {
+      writeFileSync(marker, '', { flag: 'wx' });
+    } catch (err) {
+      console.error(`ERROR: cannot mark the secrets re-exec as started (${err.code ?? 'error'})`);
+      process.exit(1);
+    }
+  }
   const encoded = process.env[REEXEC_ARGS_ENV];
   if (!isAlreadyWrapped(process.env) || encoded === undefined) {
     return process.argv.slice(2);
@@ -577,7 +622,9 @@ function main() {
   let signing = null;
   const keyEnvName = getSigningKeyEnvName(found.config);
   if (keyEnvName && needsSigning(command)) {
-    const { cause } = resolveSecrets(found.config, found.root, keyEnvName);
+    const { cause } = resolveSecrets(found.config, found.root, keyEnvName, {
+      reportWrapperFailure: true,
+    });
     signing = { keyEnvName, required: isSigningRequired(found.config), cause };
   }
 
