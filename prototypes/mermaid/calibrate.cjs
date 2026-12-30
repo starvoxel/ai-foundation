@@ -23,12 +23,14 @@ async function measure({ src, font }) {
     const left = Math.min(...lines.map((l) => l.x1.baseVal.value));
     const right = Math.max(...lines.map((l) => l.x2.baseVal.value));
     const tab = g.querySelector(':scope > .labelBox')?.getBBox();
+    const label = g.querySelector(':scope > .labelText')?.getBBox();
+    const labelDy = tab && label ? Math.round(tab.y + tab.height / 2 - (label.y + label.height / 2)) : 0;
     for (const t of g.querySelectorAll(':scope > .loopText, :scope > .sectionTitle')) {
       const bb = t.getBBox();
       titles.push({
         nth: i + 1, pos: [...g.children].indexOf(t) + 1, tags: [...g.children].filter((c) => c.tagName === 'text').indexOf(t) + 1,
         head: t.classList.contains('loopText'), text: t.textContent,
-        x: +t.getAttribute('x'), y: bb.y, w: bb.width, h: bb.height, left, right, tabBottom: tab ? tab.y + tab.height : 0,
+        x: +t.getAttribute('x'), y: bb.y, w: bb.width, h: bb.height, left, right, tabBottom: tab ? tab.y + tab.height : 0, labelDy,
       });
     }
   });
@@ -61,7 +63,9 @@ function place({ titles, lifelines }) {
 
 // No ">" or "<" anywhere: Mermaid silently drops an init value that contains one.
 function css(placed) {
-  return placed
+  const labels = new Map(placed.map((t) => [t.nth, t.labelDy]));
+  const tabs = [...labels].map(([nth, dy]) => `g:nth-of-type(${nth}) .labelText{transform:translate(0px,${dy}px)}`).join('');
+  return tabs + placed
     .map((t) => {
       const dx = Math.round(t.target - t.x);
       const dy = t.head ? Math.max(0, Math.round(t.tabBottom + BELOW_TAB - t.first)) : 0;
@@ -78,6 +82,7 @@ function css(placed) {
   const page = await browser.newPage({ deviceScaleFactor: 1 });
   await page.setContent('<body style="margin:0;background:#fff"><div id=x></div>');
   await page.addScriptTag({ path: process.env.MERMAID_JS });
+  console.log('mermaid', await page.evaluate(async () => (await mermaid.render('v', 'info')).svg.match(/v(\d+\.\d+\.\d+)/)?.[1]));
   const out = [
     '# Mermaid title alignment prototype', '',
     'Throw-away. "Before" is plain Mermaid; "After" has the generated init line.', '',
@@ -101,11 +106,19 @@ function css(placed) {
       const titles = [...svg.querySelectorAll('.loopText, .sectionTitle')].map((t) => t.getBoundingClientRect());
       const others = [...svg.querySelectorAll('.messageText, .noteText, line[class^="messageLine"], path[class^="messageLine"], rect.note')].map((e) => e.getBoundingClientRect());
       const hit = (a, b) => a.left < b.right && b.left < a.right && a.top + 2 < b.bottom && b.top + 2 < a.bottom;
+      const tabs = [...svg.querySelectorAll('.labelBox')].map((e) => e.getBoundingClientRect());
+      const offCentre = [...svg.querySelectorAll('.labelText')].filter((l, i) => {
+        const r = l.getBoundingClientRect();
+        return Math.abs((r.top + r.bottom) / 2 - (tabs[i].top + tabs[i].bottom) / 2) > 2;
+      }).length;
       return {
+        offCentre,
+        onTab: titles.filter((r) => tabs.some((b) => hit(r, b))).length,
         misplaced: titles.filter((r, i) => Math.abs((r.left - o.left) / scale + svg.viewBox.baseVal.x - expected[i]) > 3).length,
         overlaps: titles.filter((r) => others.some((b) => hit(r, b))).length,
       };
     }, placed.map((t) => t.target));
+    if (check.offCentre || check.onTab) console.log(`  !! ${name}: ${check.offCentre} label(s) off centre, ${check.onTab} title(s) on a tab`);
     if (check.misplaced) console.log(`  !! ${name}: ${check.misplaced} title(s) not where expected`);
     const drift = Math.max(0, ...m.titles.map((t, i) => Math.abs(t.left - t.x - (wide.titles[i].left - wide.titles[i].x))));
     const crossed = placed.filter((t) => t.crossed).length;

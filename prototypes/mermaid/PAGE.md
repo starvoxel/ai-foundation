@@ -28,7 +28,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-215px,0px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-190px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-215px,15px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-190px,0px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -59,7 +59,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,15px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -88,7 +88,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-215px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-215px,15px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -118,7 +118,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,15px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -151,7 +151,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-215px,0px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-190px,0px)}g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(4){transform:translate(-190px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-215px,15px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-190px,0px)}g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(4){transform:translate(-190px,0px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -186,7 +186,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,0px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-90px,0px)}g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(4){transform:translate(-90px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,15px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-90px,0px)}g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(4){transform:translate(-90px,0px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -224,7 +224,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,0px)}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-220px,0px)}g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-195px,0px)}g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(10) text:nth-of-type(2){transform:translate(-220px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(9) .labelText{transform:translate(0px,-9px)}g:nth-of-type(10) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,15px)}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-220px,15px)}g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-195px,0px)}g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(10) text:nth-of-type(2){transform:translate(-220px,15px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -267,7 +267,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,0px)}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-115px,0px)}g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(10) text:nth-of-type(2){transform:translate(-115px,0px)}g:nth-of-type(11) text:nth-of-type(2),g:nth-of-type(11) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(11) text:nth-of-type(2){transform:translate(-115px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(9) .labelText{transform:translate(0px,-10px)}g:nth-of-type(10) .labelText{transform:translate(0px,-10px)}g:nth-of-type(11) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,15px)}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-115px,15px)}g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(10) text:nth-of-type(2){transform:translate(-115px,15px)}g:nth-of-type(11) text:nth-of-type(2),g:nth-of-type(11) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(11) text:nth-of-type(2){transform:translate(-115px,15px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -306,7 +306,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,0px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-90px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,15px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-90px,0px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -338,7 +338,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-215px,0px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-215px,0px)}g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(4){transform:translate(-215px,0px)}g:nth-of-type(8) text:nth-of-type(5),g:nth-of-type(8) text:nth-of-type(5) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(5){transform:translate(-190px,0px)}g:nth-of-type(8) text:nth-of-type(6),g:nth-of-type(8) text:nth-of-type(6) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(6){transform:translate(-190px,0px)}g:nth-of-type(8) text:nth-of-type(7),g:nth-of-type(8) text:nth-of-type(7) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(7){transform:translate(-190px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-215px,15px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-215px,15px)}g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(4){transform:translate(-215px,15px)}g:nth-of-type(8) text:nth-of-type(5),g:nth-of-type(8) text:nth-of-type(5) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(5){transform:translate(-190px,0px)}g:nth-of-type(8) text:nth-of-type(6),g:nth-of-type(8) text:nth-of-type(6) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(6){transform:translate(-190px,0px)}g:nth-of-type(8) text:nth-of-type(7),g:nth-of-type(8) text:nth-of-type(7) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(7){transform:translate(-190px,0px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -367,7 +367,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-16px,0px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-16px,0px)}g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(4){transform:translate(-16px,0px)}g:nth-of-type(8) text:nth-of-type(5),g:nth-of-type(8) text:nth-of-type(5) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(5){transform:translate(-16px,0px)}g:nth-of-type(8) text:nth-of-type(6),g:nth-of-type(8) text:nth-of-type(6) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(6){transform:translate(-16px,0px)}g:nth-of-type(8) text:nth-of-type(7),g:nth-of-type(8) text:nth-of-type(7) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(7){transform:translate(-16px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-16px,15px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-16px,15px)}g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(4){transform:translate(-16px,15px)}g:nth-of-type(8) text:nth-of-type(5),g:nth-of-type(8) text:nth-of-type(5) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(5){transform:translate(-16px,15px)}g:nth-of-type(8) text:nth-of-type(6),g:nth-of-type(8) text:nth-of-type(6) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(6){transform:translate(-16px,15px)}g:nth-of-type(8) text:nth-of-type(7),g:nth-of-type(8) text:nth-of-type(7) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(7){transform:translate(-16px,15px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -396,7 +396,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-215px,0px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-215px,0px)}g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(4){transform:translate(-190px,0px)}g:nth-of-type(8) text:nth-of-type(5),g:nth-of-type(8) text:nth-of-type(5) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(5){transform:translate(-190px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-215px,15px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-215px,15px)}g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(4){transform:translate(-190px,0px)}g:nth-of-type(8) text:nth-of-type(5),g:nth-of-type(8) text:nth-of-type(5) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(5){transform:translate(-190px,0px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -430,7 +430,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,0px)}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-115px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(9) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,15px)}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-115px,15px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -463,7 +463,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(6) text:nth-of-type(2),g:nth-of-type(6) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(6) text:nth-of-type(2){transform:translate(-115px,0px)}g:nth-of-type(6) text:nth-of-type(3),g:nth-of-type(6) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(6) text:nth-of-type(3){transform:translate(-90px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(6) .labelText{transform:translate(0px,-9px)}g:nth-of-type(6) text:nth-of-type(2),g:nth-of-type(6) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(6) text:nth-of-type(2){transform:translate(-115px,15px)}g:nth-of-type(6) text:nth-of-type(3),g:nth-of-type(6) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(6) text:nth-of-type(3){transform:translate(-90px,0px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -502,7 +502,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(14) text:nth-of-type(2),g:nth-of-type(14) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(14) text:nth-of-type(2){transform:translate(-215px,0px)}g:nth-of-type(15) text:nth-of-type(2),g:nth-of-type(15) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(15) text:nth-of-type(2){transform:translate(-520px,0px)}g:nth-of-type(15) text:nth-of-type(3),g:nth-of-type(15) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(15) text:nth-of-type(3){transform:translate(-495px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(14) .labelText{transform:translate(0px,-10px)}g:nth-of-type(15) .labelText{transform:translate(0px,-9px)}g:nth-of-type(14) text:nth-of-type(2),g:nth-of-type(14) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(14) text:nth-of-type(2){transform:translate(-215px,15px)}g:nth-of-type(15) text:nth-of-type(2),g:nth-of-type(15) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(15) text:nth-of-type(2){transform:translate(-520px,15px)}g:nth-of-type(15) text:nth-of-type(3),g:nth-of-type(15) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(15) text:nth-of-type(3){transform:translate(-495px,0px)}"}}%%
 sequenceDiagram
   participant User
   participant Page
@@ -543,7 +543,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-140px,0px)}g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-115px,0px)}g:nth-of-type(9) text:nth-of-type(4),g:nth-of-type(9) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(4){transform:translate(-115px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(9) .labelText{transform:translate(0px,-9px)}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-140px,15px)}g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-115px,0px)}g:nth-of-type(9) text:nth-of-type(4),g:nth-of-type(9) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(4){transform:translate(-115px,0px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -574,7 +574,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-78px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-78px,15px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -605,7 +605,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-456px,0px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-431px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-456px,15px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-431px,0px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -641,7 +641,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(10) text:nth-of-type(2){transform:translate(-217px,0px)}g:nth-of-type(10) text:nth-of-type(3),g:nth-of-type(10) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(10) text:nth-of-type(3){transform:translate(-192px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(10) .labelText{transform:translate(0px,-9px)}g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(10) text:nth-of-type(2){transform:translate(-217px,15px)}g:nth-of-type(10) text:nth-of-type(3),g:nth-of-type(10) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(10) text:nth-of-type(3){transform:translate(-192px,0px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -677,7 +677,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,15px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -712,7 +712,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-225px,0px)}g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-200px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(9) .labelText{transform:translate(0px,-9px)}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-225px,15px)}g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-200px,0px)}"}}%%
 sequenceDiagram
   actor User
   box Desktop app
@@ -752,7 +752,7 @@ sequenceDiagram
 **After**
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-123px,0px)}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-187px,0px)}g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-162px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(9) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-123px,15px)}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-187px,15px)}g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-162px,0px)}"}}%%
 sequenceDiagram
   participant Page
   participant Host
@@ -773,7 +773,7 @@ sequenceDiagram
 ## stale offsets (expected to look wrong)
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,0px)}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-220px,0px)}g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-195px,0px)}g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(10) text:nth-of-type(2){transform:translate(-220px,0px)}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":"g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(9) .labelText{transform:translate(0px,-9px)}g:nth-of-type(10) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-115px,15px)}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-220px,15px)}g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-195px,0px)}g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(10) text:nth-of-type(2){transform:translate(-220px,15px)}"}}%%
 sequenceDiagram
   participant User
   participant Page

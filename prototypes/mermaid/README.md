@@ -6,5 +6,6 @@ Regenerate (needs Playwright and a local `mermaid.min.js`, neither a dependency 
 
 ```bash
 python3 make-samples.py
+# Use the Mermaid version GitHub runs (12.4.1 matched in testing).
 MERMAID_JS=/path/to/mermaid.min.js node calibrate.cjs
 ```
