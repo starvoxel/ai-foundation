@@ -118,7 +118,10 @@ export async function run({
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    await run({ env: process.env, api: createApi(process.env.GITHUB_TOKEN ?? '') });
+    const api = createApi(process.env.GITHUB_TOKEN ?? '');
+    // Playwright and the browser it launches inherit the environment.
+    delete process.env.GITHUB_TOKEN;
+    await run({ env: process.env, api });
   } catch (error) {
     console.log(`::error::${error.message}`);
     process.exitCode = 1;

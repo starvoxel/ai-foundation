@@ -24,6 +24,9 @@ key_files:
   - .github/workflows/mermaid-version.yml
   - .github/scripts/mermaid-version.mjs
   - .github/scripts/mermaid-version-logic.mjs
+  - .github/mermaid-watch/probe.md
+  - .github/mermaid-watch/version.json
+  - .github/mermaid-watch/package.json
 ---
 
 > The reusable composite GitHub Actions and the reusable update workflow that let a consumer repository run `aif` in CI, and the release workflow that gives them versions to pin.
