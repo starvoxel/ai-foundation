@@ -8,8 +8,6 @@ on:
   schedule:
     - cron: "37 9 * * *"
   workflow_dispatch:
-  push:
-    branches: [claude/cool-bardeen-av2d9h] # Temporary: to verify before merge.
 
 permissions:
   contents: read
