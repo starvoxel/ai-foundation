@@ -12,25 +12,9 @@
 # compromised release is usually caught first. Security updates ignore it.
 version: 2
 updates:
+  # Covers the npm workspaces (servers/gmail) too: they share the root lockfile.
   - package-ecosystem: npm
     directory: /
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    cooldown:
-      default-days: 7
-    groups:
-      dev-patch:
-        dependency-type: development
-        update-types:
-          - patch
-      dev-minor:
-        dependency-type: development
-        update-types:
-          - minor
-
-  - package-ecosystem: npm
-    directory: /servers/gmail
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

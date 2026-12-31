@@ -92,6 +92,13 @@ describe('.github/actions', () => {
     ).runs;
     const run = (pattern) => steps.findIndex((step) => pattern.test(step.run ?? ''));
 
+    for (const action of ['index', 'bundles', 'checks']) {
+      it(`${action} uses the light install`, () => {
+        const text = readFileSync(join(ACTIONS_DIR, action, 'action.yml'), 'utf8');
+        assert.match(text, /npm ci --omit=dev --workspaces=false$/m);
+      });
+    }
+
     it('installs, then checks the index, then checks drift', () => {
       const install = run(/npm ci/);
       const index = run(/index architecture --check/);

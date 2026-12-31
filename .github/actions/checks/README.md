@@ -26,4 +26,4 @@ steps:
   - uses: starvoxel/ai-foundation/.github/actions/checks@<sha> # vX.Y.Z
 ```
 
-Pin by full commit SHA with the release version in a comment so Dependabot's `github-actions` ecosystem can bump it. Every step uses `shell: bash`, so it runs on Windows runners (Git Bash). The action holds no secrets and uses no network beyond `npm ci --omit=dev` for AIF's own dependencies. See `docs/architecture/05_07_ci_actions_and_release.md`.
+Pin by full commit SHA with the release version in a comment so Dependabot's `github-actions` ecosystem can bump it. Every step uses `shell: bash`, so it runs on Windows runners (Git Bash). The action holds no secrets and uses no network beyond `npm ci --omit=dev --workspaces=false` for AIF's own dependencies. See `docs/architecture/05_07_ci_actions_and_release.md`.
