@@ -355,7 +355,7 @@ sequenceDiagram
 ## actors-and-grouped-parts
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(9) .labelText{transform:translate(0px,-9px)}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-226px,15px)}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-201px,0px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(1) text.text{transform:translate(0px,-12px)}g:nth-of-type(9) .labelText{transform:translate(0px,-9px)}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-226px,15px)}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-201px,0px)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=cbfde5471db6
 sequenceDiagram
   actor User

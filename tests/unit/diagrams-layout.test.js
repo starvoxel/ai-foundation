@@ -134,6 +134,21 @@ describe('findProblems leading', () => {
   });
 });
 
+describe('grouping titles', () => {
+  const withGroup = (top) =>
+    geometry({ groups: [{ nth: 2, below: 33, ...rect(100, 180, top, top + 19) }] });
+
+  it('moves a title up off the participants, and reports one left behind them', () => {
+    assert.equal(
+      buildCss(withGroup(25)),
+      'g:nth-of-type(2) text.text{transform:translate(0px,-13px)}',
+    );
+    assert.equal(buildCss(withGroup(10)), '');
+    assert.deepEqual(findProblems(withGroup(25)), ['group 1 title is behind its participants']);
+    assert.deepEqual(findProblems(withGroup(10)), []);
+  });
+});
+
 describe('findMisplaced', () => {
   it('reports a message that is not at its target', () => {
     const before = geometry({ messages: [message(100, 400, 200, 300)] });

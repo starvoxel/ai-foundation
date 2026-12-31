@@ -33,6 +33,7 @@ describe(
         const failed = first.results.filter((r) => r.failed);
         assert.equal(failed.length, 1, JSON.stringify(failed));
         assert.match(failed[0].outcome, /^unfixable: box 1 title/);
+        assert.match(first.text, /text\.text\{transform:translate/);
         const second = await fixText(first.text, async () => renderer);
         assert.equal(second.text, first.text);
       } finally {

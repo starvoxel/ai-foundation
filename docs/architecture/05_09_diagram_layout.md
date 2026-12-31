@@ -42,7 +42,7 @@ Mermaid has no setting for box title alignment and centres message text over its
 ## How one diagram is laid out
 
 1. Lines are left unbroken unless very wide (GitHub shrinks a wide diagram), so Mermaid widens the lifeline gaps to fit them.
-2. The diagram is rendered and measured. Each message moves to the free stretch within its arrow (a self-message beside its lifeline); all titles of a box start at the first position where they all fit, below the tab.
+2. The diagram is rendered and measured. Each message moves to the free stretch within its arrow (a self-message beside its lifeline); all titles of a box start at the first position where they all fit, below the tab. A `box` grouping's title, which the extra margin pushes behind the participants, is moved back up.
 3. It is rendered again and verified. Anything still crossed or overlapping, or not where it was meant to go (other CSS moving it too), is reported as unfixable. Before that, a text that fits nowhere or has a problem is broken with `<br/>`, narrower each time, and the diagram is laid out again.
 
 Hand-written offsets (`transform`, `translate`, `text-anchor` on message, title and tab label text) are removed and replaced, from the init line or front matter, whose `themeCSS` moves to the init line; other styling stays. If the new layout is not clean, a diagram with hand offsets is left unchanged. `themeCSS` set in both front matter and the init line, or holding `<` or `>`, is refused.
