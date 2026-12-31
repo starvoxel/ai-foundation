@@ -72,6 +72,25 @@ describe('fixText', () => {
   });
 });
 
+describe('fixText with hand-written offsets', () => {
+  const hand = DIAGRAM.replace(
+    'sequenceDiagram',
+    '%%{init: {"themeCSS":".messageText{transform:translate(9px,0px)}"}}%%\nsequenceDiagram',
+  );
+
+  it('replaces them and says so', async () => {
+    const { text, results } = await fixText(hand, async () => fakeRenderer());
+    assert.equal(results[0].outcome, 'fixed; replaced hand-written offsets: .messageText');
+    assert.doesNotMatch(text, /translate\(9px/);
+  });
+
+  it('leaves the diagram as it was when the new layout is not clean', async () => {
+    const { text, results } = await fixText(hand, async () => fakeRenderer({ problem: true }));
+    assert.equal(text, hand);
+    assert.match(results[0].outcome, /left unchanged, with its hand-written offsets/);
+  });
+});
+
 describe('fixText line endings', () => {
   it('keeps each line ending and a byte order mark', async () => {
     const text = `\uFEFFone\ntwo\r\n${DIAGRAM.replaceAll('\n', '\r\n')}end\n`;

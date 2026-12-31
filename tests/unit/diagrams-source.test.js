@@ -16,6 +16,7 @@ import {
   isSequence,
   markerLine,
   readInit,
+  removeOffsets,
   splitStatements,
   stripOwned,
   wordsOf,
@@ -90,6 +91,7 @@ describe('init directive', () => {
     assert.deepEqual(stripOwned(code), {
       config: { ...config, sequence: { mirrorActors: false, boxTextMargin: 20 } },
       body: 'sequenceDiagram\n  A->>B: x',
+      removed: [],
     });
   });
 
@@ -167,6 +169,7 @@ describe('input that must survive', () => {
     assert.deepEqual(stripOwned(code), {
       config: { theme: 'dark', sequence: { boxTextMargin: 20 } },
       body: 'sequenceDiagram',
+      removed: [],
     });
   });
 
@@ -178,8 +181,47 @@ describe('input that must survive', () => {
     });
   });
 
-  it('refuses themeCSS in front matter', () => {
-    const code = '---\nconfig:\n  themeCSS: ".x{}"\n---\nsequenceDiagram';
-    assert.throws(() => stripOwned(code), /front matter/);
+  it('moves front matter themeCSS to the init settings, without its offsets', () => {
+    const code =
+      '---\ntitle: T\nconfig:\n  themeCSS: ".messageText{transform:translate(4px,0px)} .note{fill:red}"\n  sequence:\n    boxTextMargin: 30\n---\nsequenceDiagram';
+    const { config, body, removed } = stripOwned(code);
+    assert.deepEqual(config, { themeCSS: '.note{fill:red}', sequence: { boxTextMargin: 30 } });
+    assert.match(body, /^---\ntitle: T\nconfig:\n {2}sequence:/);
+    assert.doesNotMatch(body, /themeCSS/);
+    assert.deepEqual(removed, ['.messageText']);
+  });
+
+  it('drops front matter that held only themeCSS', () => {
+    const code = '---\nconfig:\n  themeCSS: ".note{fill:red}"\n---\nsequenceDiagram';
+    assert.deepEqual(stripOwned(code), {
+      config: { themeCSS: '.note{fill:red}' },
+      body: 'sequenceDiagram',
+      removed: [],
+    });
+  });
+});
+
+describe('removeOffsets', () => {
+  it('removes positioning of placed texts and keeps their other styling', () => {
+    const { css, removed } = removeOffsets(
+      '.loopText, .loopText tspan{text-anchor:start!important;fill:blue} g:nth-of-type(3) text:nth-of-type(2){transform:translate(1px,2px)}',
+    );
+    assert.equal(css, '.loopText,.loopText tspan{fill:blue}');
+    assert.deepEqual(removed, [
+      '.loopText',
+      '.loopText tspan',
+      'g:nth-of-type(3) text:nth-of-type(2)',
+    ]);
+  });
+
+  it('leaves actors, notes, other elements and non positioning rules as written', () => {
+    for (const css of [
+      'text.actor{transform:translate(1px,0px)}',
+      '.noteText{text-anchor:start}',
+      'rect.note{transform:scale(1)}',
+      '.messageText{fill:red}',
+    ]) {
+      assert.deepEqual(removeOffsets(css), { css, removed: [] });
+    }
   });
 });
