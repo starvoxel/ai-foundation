@@ -217,6 +217,8 @@ describe('box edges', () => {
     assert.match(css, /line:nth-of-type\(4\)[^{]*\{transform:translate\(57px,0px\)\}/);
     assert.match(css, /labelBox[^{]*\{transform:translate\(57px,0px\)\}/);
     assert.match(css, /transform-box:fill-box/);
+    // It draws borders at screen width, chunky on a phone.
+    assert.doesNotMatch(css, /vector-effect/);
     assert.doesNotMatch(css, /[<>]/);
   });
 });

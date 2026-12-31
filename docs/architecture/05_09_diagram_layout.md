@@ -56,6 +56,7 @@ The tool owns its `themeCSS` block, `boxTextMargin` and an `%% aif-diagram v=…
 ## Constraints
 
 - The Mermaid version must be the one GitHub renders (`version.json`); `openRenderer()` refuses another, and §5.07's daily check reports when GitHub moves.
+- GitHub's drawing is reproduced, not Mermaid's defaults: the classic theme, lifeline gaps from Arial's widths, text drawn in Trebuchet (matched against github.com on Windows).
 - Offsets are exact only for the font `fix` drew with, because Mermaid sizes lifeline gaps from the reader's font. `fix` draws with Trebuchet MS, Mermaid's first choice: on Linux it downloads it (checksum pinned, unpacked with `cabextract`, nothing from it executed) into the user's fonts; if there is none it warns and uses the fallbacks. Readers without it (Android, most Linux) may see drift.
 - `mermaid` and `playwright` are left out of a light install (`npm ci --workspaces=false`). Playwright ships no browser: the first run downloads headless Chromium, or `AIF_CHROMIUM_PATH` names one.
 - Diagram text is untrusted: it is rendered with Mermaid's `strict` security level and all page requests blocked.
