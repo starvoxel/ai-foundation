@@ -19,11 +19,24 @@ import {
   removeOffsets,
   splitStatements,
   stripOwned,
+  textKey,
   wordsOf,
   wrapText,
 } from '../../lib/diagrams/source.js';
 
 const widths = (words) => new Map([[' ', 5], ...words.map((w) => [w, w.length * 10])]);
+
+/** A limit for every text of a diagram. */
+const limitAll = (body, max) => {
+  const limits = new Map();
+  for (const line of body.split('\n')) {
+    for (const part of splitStatements(line)) {
+      const text = /(?::|^\s*(?:loop|alt)\s)\s*(?:wrap:)?(.*)$/.exec(part)?.[1];
+      if (text) limits.set(textKey(text), max);
+    }
+  }
+  return limits;
+};
 
 describe('findBlocks and isSequence', () => {
   it('finds indented and tilde fences and drops the indentation', () => {
@@ -110,7 +123,7 @@ describe('wrapping', () => {
 
   it('breaks long messages and titles, keeping author breaks and the wrap prefix', () => {
     const body = '  loop aaaaaa bbbbbb cccccc\n  A-->>+B: wrap:dddddd eeeeee<br/>ffffff';
-    const wrapped = wrapText(body, widths(wordsOf(body)), 130);
+    const wrapped = wrapText(body, widths(wordsOf(body)), limitAll(body, 130));
     assert.equal(
       wrapped,
       '  loop aaaaaa bbbbbb<br/>cccccc\n  A-->>+B: wrap:dddddd eeeeee<br/>ffffff',
@@ -119,9 +132,9 @@ describe('wrapping', () => {
 
   it('leaves a single word wider than the limit, and is stable when run again', () => {
     const body = 'A->>B: aaaaaaaaaaaaaaaaaaaa bb';
-    const once = wrapText(body, widths(wordsOf(body)), 100);
+    const once = wrapText(body, widths(wordsOf(body)), limitAll(body, 100));
     assert.equal(once, 'A->>B: aaaaaaaaaaaaaaaaaaaa<br/>bb');
-    assert.equal(wrapText(once, widths(wordsOf(once)), 100), once);
+    assert.equal(wrapText(once, widths(wordsOf(once)), limitAll(once, 100)), once);
   });
 });
 
@@ -137,7 +150,7 @@ describe('the Mermaid version', () => {
 });
 
 describe('input that must survive', () => {
-  const wrap = (body) => wrapText(body, widths(wordsOf(body)), 100);
+  const wrap = (body) => wrapText(body, widths(wordsOf(body)), limitAll(body, 100));
 
   it('leaves a mermaid fence quoted inside another fence alone', () => {
     const lines = ['````markdown', '```mermaid', 'sequenceDiagram', '```', '````'];
@@ -246,5 +259,18 @@ describe('author styling around hand offsets', () => {
     const excluded = 'text:not(.actor){transform:translate(4px,0px)}';
     assert.deepEqual(removeOffsets(excluded).removed, ['text:not(.actor)']);
     assert.deepEqual(removeOffsets('text.sequenceNumber{transform:scale(2)}').removed, []);
+  });
+});
+
+describe('line breaks by default', () => {
+  it('leaves a line alone unless it is very wide', () => {
+    const short = 'A->>B: aaaaaaaaaa bbbbbbbbbb';
+    assert.equal(wrapText(short, widths(wordsOf(short))), short);
+    const long = `A->>B: ${'aaaaaaaaaa '.repeat(4).trim()}`;
+    assert.match(wrapText(long, widths(wordsOf(long))), /<br\/>/);
+  });
+
+  it('matches drawn text to written text', () => {
+    assert.equal(textKey('[one two]'), textKey('one<br/>two'));
   });
 });

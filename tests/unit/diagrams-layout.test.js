@@ -10,11 +10,12 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildCss,
+  failingTexts,
   findMisplaced,
   findProblems,
   freeSpans,
   placeMessage,
-  placeTitle,
+  placeTitles,
 } from '../../lib/diagrams/layout.js';
 
 const line = (x) => ({ x0: x - 1, x1: x + 1, top: 0, bottom: 500 });
@@ -66,9 +67,27 @@ describe('box titles', () => {
     titles: [title],
   };
 
-  it('starts just after the first line that leaves room', () => {
-    assert.equal(placeTitle(geometry(), box, [title]), 109);
-    assert.equal(placeTitle(geometry(), { ...box, right: 120 }, [title]), null);
+  it('gives all titles of a box one start, past a line that only the lower one meets', () => {
+    const short = { nth: 2, x: 250, head: true, ...rect(230, 270, 100, 116) };
+    const long = { nth: 3, x: 250, head: false, ...rect(190, 310, 200, 216) };
+    const placed = placeTitles(geometry(), { ...box, titles: [short, long] });
+    assert.equal(placed.shared, true);
+    assert.deepEqual(
+      placed.titles.map((t) => t.start),
+      [109, 109],
+    );
+    const lines = [line(100), { ...line(150), top: 190, bottom: 220 }];
+    const shifted = placeTitles(geometry({ lines }), { ...box, titles: [short, long] });
+    assert.deepEqual(
+      shifted.titles.map((t) => t.start),
+      [159, 159],
+    );
+  });
+
+  it('places a title alone when it has no room, and says the box shares no start', () => {
+    const placed = placeTitles(geometry(), { ...box, right: 120 });
+    assert.equal(placed.shared, false);
+    assert.equal(placed.titles[0].start, null);
   });
 
   it('writes a left anchored rule that moves the title below its tab, without > or <', () => {
@@ -121,5 +140,15 @@ describe('findMisplaced', () => {
     const after = (left) => geometry({ messages: [message(100, 400, left, left + 100)] });
     assert.deepEqual(findMisplaced(before, after(125)), []);
     assert.deepEqual(findMisplaced(before, after(165)), ['message 1 did not move where intended']);
+  });
+});
+
+describe('failingTexts', () => {
+  it('names texts that fit nowhere or that a problem names', () => {
+    const drawn = { x1: 100, x2: 250, texts: [{ nth: 1, text: 'too long', ...rect(80, 270) }] };
+    const fine = { x1: 100, x2: 400, texts: [{ nth: 2, text: 'fine', ...rect(150, 180) }] };
+    const before = geometry({ messages: [drawn, fine] });
+    assert.deepEqual(failingTexts(before, []), ['too long']);
+    assert.deepEqual(failingTexts(before, ['message 2 overlaps a note']), ['too long', 'fine']);
   });
 });

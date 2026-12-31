@@ -186,7 +186,7 @@ sequenceDiagram
   participant Page
   participant Host
   participant Disk
-  opt only when the person<br/>has asked for a manual<br/>save from the menu
+  opt only when the<br/>person has<br/>asked for a<br/>manual save<br/>from the<br/>menu
     Page->>Page: mark it
   end
 ```
@@ -270,7 +270,7 @@ sequenceDiagram
 
 ```mermaid
 %%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan,g:nth-of-type(9) text:nth-of-type(4),g:nth-of-type(9) text:nth-of-type(4) tspan{text-anchor:start!important}text.messageText:nth-of-type(2){transform:translate(25px,0px)}g:nth-of-type(9) .labelText{transform:translate(0px,-9px)}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-141px,15px)}g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(4){transform:translate(-116px,0px)}.aif-layout-end{}"}}%%
-%% aif-diagram v=12.4.1 hash=ddb5c06c516a
+%% aif-diagram v=12.4.1 hash=ac56b5a6a4bb
 sequenceDiagram
   participant Page
   participant Host
@@ -278,7 +278,7 @@ sequenceDiagram
   alt first thing is a note
     Note over Page,Host: nothing is sent yet
     Page->>Host: now send
-  else first thing is a self<br/>message
+  else first thing is a self message
     Host->>Host: check
   end
 ```
@@ -301,17 +301,17 @@ sequenceDiagram
 ## long-messages
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}text.messageText:nth-of-type(1),text.messageText:nth-of-type(2),text.messageText:nth-of-type(3),text.messageText:nth-of-type(5),text.messageText:nth-of-type(6),text.messageText:nth-of-type(7),text.messageText:nth-of-type(8),text.messageText:nth-of-type(9){transform:translate(-1px,0px)}g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-230px,15px)}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-205px,0px)}.aif-layout-end{}"}}%%
-%% aif-diagram v=12.4.1 hash=2b646fde849f
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}text.messageText:nth-of-type(1),text.messageText:nth-of-type(5),text.messageText:nth-of-type(6){transform:translate(-1px,0px)}g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-370px,15px)}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-345px,0px)}.aif-layout-end{}"}}%%
+%% aif-diagram v=12.4.1 hash=2a5aa82daaf8
 sequenceDiagram
   participant Page
   participant Host
   participant Disk
   alt the usual path
-    Page->>Host: send every transaction<br/>in batches of five<br/>hundred rows
-    Host->>Disk: write a temporary file,<br/>flush it, then rename it<br/>over the target
+    Page->>Host: send every transaction in batches of five<br/>hundred rows
+    Host->>Disk: write a temporary file, flush it, then rename it<br/>over the target
   else the other path
-    Host-->>Page: a typed failure with a<br/>plain message and no<br/>file content
+    Host-->>Page: a typed failure with a plain message and no<br/>file content
   end
 ```
 
@@ -430,13 +430,13 @@ sequenceDiagram
 ## activation-bars
 
 ```mermaid
-%%{init: {"themeCSS":".aif-layout{}text.messageText:nth-of-type(3){transform:translate(49px,0px)}text.messageText:nth-of-type(6){transform:translate(27px,0px)}text.messageText:nth-of-type(7){transform:translate(-99px,0px)}.aif-layout-end{}"}}%%
-%% aif-diagram v=12.4.1 hash=2f70c6b0d13d
+%%{init: {"themeCSS":".aif-layout{}text.messageText:nth-of-type(2){transform:translate(49px,0px)}text.messageText:nth-of-type(5){transform:translate(27px,0px)}text.messageText:nth-of-type(6){transform:translate(-100px,0px)}text.messageText:nth-of-type(7){transform:translate(-1px,0px)}.aif-layout-end{}"}}%%
+%% aif-diagram v=12.4.1 hash=42d27057926c
 sequenceDiagram
   participant Page
   participant Host
   participant Disk
-  Page->>+Host: open the file the person<br/>picked
+  Page->>+Host: open the file the person picked
   Host->>+Host: take the lock
   Host->>+Disk: read
   Disk-->>-Host: bytes

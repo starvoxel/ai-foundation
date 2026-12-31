@@ -32,7 +32,7 @@ describe(
         const first = await fixText(fixture('source.md'), async () => renderer);
         const failed = first.results.filter((r) => r.failed);
         assert.equal(failed.length, 1, JSON.stringify(failed));
-        assert.match(failed[0].outcome, /box 1 title is wider than its box/);
+        assert.match(failed[0].outcome, /^unfixable: box 1 title/);
         const second = await fixText(first.text, async () => renderer);
         assert.equal(second.text, first.text);
       } finally {
