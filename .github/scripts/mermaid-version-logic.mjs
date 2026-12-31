@@ -13,6 +13,21 @@
 
 export const LABEL = 'mermaid-version';
 
+const MENTION = /^@[A-Za-z0-9-]+(\/[A-Za-z0-9_.-]+)?$/;
+
+/**
+ * Who to ping, from a space or comma separated list of `@org/team` or `@user`.
+ * @param {string | undefined} text
+ * @returns {{ mentions: string[], invalid: string[] }}
+ */
+export function parseMentions(text) {
+  const words = (text ?? '').split(/[\s,]+/).filter(Boolean);
+  return {
+    mentions: words.filter((w) => MENTION.test(w)),
+    invalid: words.filter((w) => !MENTION.test(w)),
+  };
+}
+
 /**
  * @param {string} text - Text content of the rendered diagram
  * @returns {string | undefined} Plain `x.y.z`, so it is safe to put in an issue
@@ -23,11 +38,11 @@ export function parseVersion(text) {
 
 /**
  * One open issue while GitHub differs from the recorded version; none once it matches.
- * @param {{ expected: string, actual: string, issue?: { number: number, title: string }, runUrl?: string }} input
+ * @param {{ expected: string, actual: string, issue?: { number: number, title: string }, runUrl?: string, mentions?: string[] }} input
  * @returns {{ action: 'none' } | { action: 'close', number: number } |
- *   { action: 'open' | 'update', number?: number, title: string, body: string }}
+ *   { action: 'open' | 'update', number?: number, title: string, body: string, comment?: string }}
  */
-export function planIssue({ expected, actual, issue, runUrl }) {
+export function planIssue({ expected, actual, issue, runUrl, mentions = [] }) {
   if (actual === expected) {
     return issue ? { action: 'close', number: issue.number } : { action: 'none' };
   }
@@ -38,8 +53,10 @@ export function planIssue({ expected, actual, issue, runUrl }) {
     '',
     'Anything calibrated against the recorded version, such as generated `themeCSS` offsets, may now draw wrongly. Check it against the new version, then update `version.json`.',
     ...(runUrl ? ['', `Found by ${runUrl}`] : []),
+    ...(mentions.length ? ['', `cc ${mentions.join(' ')}`] : []),
   ].join('\n');
-  return issue
-    ? { action: 'update', number: issue.number, title, body }
-    : { action: 'open', title, body };
+  if (!issue) return { action: 'open', title, body };
+  // Editing a body notifies nobody, so a newer version pings through a comment.
+  const comment = mentions.length ? `${mentions.join(' ')} ${title}` : undefined;
+  return { action: 'update', number: issue.number, title, body, comment };
 }

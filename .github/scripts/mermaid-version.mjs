@@ -16,13 +16,13 @@
  * fails the run, so a change in how GitHub embeds diagrams never passes quietly.
  *
  * Input (environment): GITHUB_TOKEN, GITHUB_REPOSITORY (`owner/repo`), PROBE_URL,
- * and optionally RUN_URL. Playwright comes from .github/mermaid-watch.
+ * and optionally RUN_URL and NOTIFY (who to ping, see `parseMentions`). Playwright comes from .github/mermaid-watch.
  */
 
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { LABEL, parseVersion, planIssue } from './mermaid-version-logic.mjs';
+import { LABEL, parseMentions, parseVersion, planIssue } from './mermaid-version-logic.mjs';
 
 const API = 'https://api.github.com';
 const WATCH = new URL('../mermaid-watch/', import.meta.url);
@@ -97,6 +97,10 @@ export async function run({
   }
   log(`GitHub renders Mermaid ${actual}; recorded ${expected}`);
 
+  const { mentions, invalid } = parseMentions(env.NOTIFY);
+  if (invalid.length)
+    log(`::warning::NOTIFY entries ignored, not @org/team or @user: ${invalid.length}`);
+
   const issues = `/repos/${env.GITHUB_REPOSITORY}/issues`;
   const open = await api('GET', `${issues}?state=open&labels=${LABEL}&per_page=100`);
   const plan = planIssue({
@@ -104,11 +108,14 @@ export async function run({
     actual,
     issue: open.find((i) => !i.pull_request),
     runUrl: env.RUN_URL,
+    mentions,
   });
   if (plan.action === 'open') {
     await api('POST', issues, { title: plan.title, body: plan.body, labels: [LABEL] });
   } else if (plan.action === 'update') {
     await api('PATCH', `${issues}/${plan.number}`, { title: plan.title, body: plan.body });
+    if (plan.comment)
+      await api('POST', `${issues}/${plan.number}/comments`, { body: plan.comment });
   } else if (plan.action === 'close') {
     await api('PATCH', `${issues}/${plan.number}`, { state: 'closed' });
   }
