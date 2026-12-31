@@ -273,6 +273,7 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps --only-shell chromium
+          sudo apt-get install --yes --no-install-recommends cabextract
 
       - name: Test
         run: node --test tests/integration/diagrams.test.js
