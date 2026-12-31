@@ -8,7 +8,11 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseVersion, planIssue } from '../../.github/scripts/mermaid-version-logic.mjs';
+import {
+  parseMentions,
+  parseVersion,
+  planIssue,
+} from '../../.github/scripts/mermaid-version-logic.mjs';
 import { createApi, run } from '../../.github/scripts/mermaid-version.mjs';
 
 const env = { GITHUB_REPOSITORY: 'o/r', PROBE_URL: 'https://example.test/probe' };
@@ -22,10 +26,10 @@ function fakeApi(open = []) {
   return { api, calls };
 }
 
-const check = (actual, open) => {
+const check = (actual, open, extra) => {
   const { api, calls } = fakeApi(open);
   return run({
-    env,
+    env: { ...env, ...extra },
     api,
     expected: '12.4.1',
     readVersion: async () => actual,
@@ -72,4 +76,46 @@ test('an unreadable version fails the run', async () => {
 test('createApi reports a refused request without the token', async () => {
   const api = createApi('secret', async () => ({ ok: false, status: 403 }));
   await assert.rejects(api('GET', '/x'), { message: 'GET /x failed: 403' });
+});
+
+test('parseMentions keeps team and user names and drops the rest', () => {
+  assert.deepEqual(parseMentions('@org/team, @someone team @a/b/c'), {
+    mentions: ['@org/team', '@someone'],
+    invalid: ['team', '@a/b/c'],
+  });
+  assert.deepEqual(parseMentions(undefined), { mentions: [], invalid: [] });
+});
+
+test('NOTIFY is pinged in a new issue and by comment for a newer version', async () => {
+  const notify = { NOTIFY: '@org/team' };
+  const opened = await check('13.0.0', [], notify);
+  assert.match(opened.writes[0].body.body, /cc @org\/team/);
+  assert.equal(opened.writes.length, 1);
+
+  const { title } = planIssue({ expected: '12.4.1', actual: '13.0.0' });
+  const { writes } = await check('13.1.0', [{ number: 7, title }], notify);
+  assert.equal(writes[0].path, '/repos/o/r/issues/7/comments');
+  assert.match(writes[0].body.body, /^@org\/team /);
+  assert.equal(writes[1].method, 'PATCH');
+});
+
+test('a failed ping leaves the title alone, so the next run retries it', async () => {
+  const { title } = planIssue({ expected: '12.4.1', actual: '13.0.0' });
+  const writes = [];
+  const api = async (method) => {
+    if (method === 'GET') return [{ number: 7, title }];
+    writes.push(method);
+    throw new Error('refused');
+  };
+  const io = { env: { ...env, NOTIFY: '@org/team' }, api, expected: '12.4.1', log: () => {} };
+  await assert.rejects(run({ ...io, readVersion: async () => '13.1.0' }), /refused/);
+  assert.deepEqual(writes, ['POST']);
+});
+
+test('a change with nobody to ping is warned about', async () => {
+  const lines = [];
+  const { api } = fakeApi();
+  const log = (line) => lines.push(line);
+  await run({ env, api, expected: '12.4.1', readVersion: async () => '13.0.0', log });
+  assert.ok(lines.some((line) => /Nobody was pinged/.test(line)));
 });

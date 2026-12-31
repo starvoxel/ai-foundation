@@ -4,6 +4,10 @@ name: Mermaid version
 # on the version. Once a day this reads the version github.com renders with and
 # keeps one `mermaid-version` issue open while it differs from
 # .github/mermaid-watch/version.json. The run fails if the version cannot be read.
+#
+# To ping people when that issue opens or the version moves again, set the
+# repository variable MERMAID_VERSION_NOTIFY to `@org/team` or `@user` names,
+# space separated. A team must be visible and have access to this repository.
 on:
   schedule:
     - cron: "37 9 * * *"
@@ -41,4 +45,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PROBE_URL: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/.github/mermaid-watch/probe.md
+          NOTIFY: ${{ vars.MERMAID_VERSION_NOTIFY }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
