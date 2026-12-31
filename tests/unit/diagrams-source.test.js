@@ -225,3 +225,26 @@ describe('removeOffsets', () => {
     }
   });
 });
+
+describe('author styling around hand offsets', () => {
+  const front = '---\nconfig:\n  themeCSS: ".note{fill:red}"\n---\n';
+
+  it('keeps front matter CSS when the init line holds only the tool block', () => {
+    const init = '%%{init: {"themeCSS":".aif-layout{}text{x:1}.aif-layout-end{}"}}%%\n';
+    const { config } = stripOwned(`${front}${init}sequenceDiagram`);
+    assert.equal(config.themeCSS, '.note{fill:red}');
+  });
+
+  it('refuses author CSS in both places, and CSS Mermaid would drop', () => {
+    const init = '%%{init: {"themeCSS":".x{fill:blue}"}}%%\n';
+    assert.throws(() => stripOwned(`${front}${init}sequenceDiagram`), /both/);
+    const child = '---\nconfig:\n  themeCSS: "g > .x{fill:blue}"\n---\nsequenceDiagram';
+    assert.throws(() => stripOwned(child), /drop it/);
+  });
+
+  it('sees through :not and leaves sequence numbers alone', () => {
+    const excluded = 'text:not(.actor){transform:translate(4px,0px)}';
+    assert.deepEqual(removeOffsets(excluded).removed, ['text:not(.actor)']);
+    assert.deepEqual(removeOffsets('text.sequenceNumber{transform:scale(2)}').removed, []);
+  });
+});

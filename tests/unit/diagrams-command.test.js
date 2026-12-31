@@ -21,7 +21,7 @@ function fakeRenderer({ problem = false } = {}) {
     measure: async (words) => words.map((word) => word.length * 8),
     render: async (code) => {
       const moved = !problem && code.includes('translate(');
-      const left = moved ? 120 : 200;
+      const left = moved ? 125 : 200;
       return {
         left: 0,
         right: 500,

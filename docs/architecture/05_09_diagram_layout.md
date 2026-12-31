@@ -42,9 +42,9 @@ Mermaid has no setting for box title alignment and centres message text over its
 
 1. Message and box title lines wider than one lifeline gap are broken with `<br/>`. This keeps lifeline spacing at Mermaid's default, so positions do not depend on the viewer's font.
 2. The diagram is rendered and measured. Each message moves to the free stretch within its arrow (a self-message beside its lifeline); each box title starts in the first free stretch of its box, below the tab.
-3. It is rendered again and verified. Anything still crossed or overlapping is reported as unfixable.
+3. It is rendered again and verified. Anything still crossed or overlapping, or not where it was meant to go (other CSS moving it too), is reported as unfixable.
 
-Hand-written offsets (`transform`, `translate`, `text-anchor` on message, title and tab label text) are removed and replaced, from the init line or front matter, whose `themeCSS` moves to the init line; other styling stays. If the new layout is not clean, a diagram with hand offsets is left unchanged.
+Hand-written offsets (`transform`, `translate`, `text-anchor` on message, title and tab label text) are removed and replaced, from the init line or front matter, whose `themeCSS` moves to the init line; other styling stays. If the new layout is not clean, a diagram with hand offsets is left unchanged. `themeCSS` set in both front matter and the init line, or holding `<` or `>`, is refused.
 
 The tool owns its `themeCSS` block, `boxTextMargin` and an `%% aif-diagram v=… hash=…` comment, and keeps the author's other init settings; a diagram with problems gets no comment. Only messages and titles are broken (not descriptions, comments or math); a file that is not UTF-8 is refused. `%% aif-diagram-allow: <reason>` skips a diagram.
 

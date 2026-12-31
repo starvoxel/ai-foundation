@@ -10,6 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildCss,
+  findMisplaced,
   findProblems,
   freeSpans,
   placeMessage,
@@ -101,5 +102,14 @@ describe('findProblems', () => {
     assert.deepEqual(findProblems(geometry({ boxes: [box] })), [
       'box 1 title is wider than its box',
     ]);
+  });
+});
+
+describe('findMisplaced', () => {
+  it('reports a message that is not at its target', () => {
+    const before = geometry({ messages: [message(100, 400, 200, 300)] });
+    const after = (left) => geometry({ messages: [message(100, 400, left, left + 100)] });
+    assert.deepEqual(findMisplaced(before, after(125)), []);
+    assert.deepEqual(findMisplaced(before, after(165)), ['message 1 did not move where intended']);
   });
 });
