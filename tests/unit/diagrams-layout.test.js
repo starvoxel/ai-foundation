@@ -105,6 +105,16 @@ describe('findProblems', () => {
   });
 });
 
+describe('findProblems leading', () => {
+  it('ignores a line box that only dips its empty leading into a note', () => {
+    const title = { nth: 1, x: 0, head: false, ...rect(120, 180, 642, 660) };
+    const box = { nth: 1, left: 110, right: 240, tab: null, label: null, titles: [title] };
+    const note = (top) => geometry({ lines: [], boxes: [box], notes: [rect(100, 300, top, 700)] });
+    assert.deepEqual(findProblems(note(656)), []);
+    assert.deepEqual(findProblems(note(650)), ['box 1 title overlaps a note']);
+  });
+});
+
 describe('findMisplaced', () => {
   it('reports a message that is not at its target', () => {
     const before = geometry({ messages: [message(100, 400, 200, 300)] });
