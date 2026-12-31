@@ -178,6 +178,34 @@ describe('box edges', () => {
     assert.deepEqual(at([{ nth: 2, x: 250, head: true, ...rect(100, 400) }]), [190]);
   });
 
+  it('keeps an outer box around an inner one that grew, and reports one left outside', () => {
+    const lines = [line(250), line(400)];
+    const notes = [rect(200, 240, 200, 230)];
+    const titles = (from, to) => [{ nth: 2, x: 250, head: true, ...rect(from, to) }];
+    const outer = tall(180, 470, { top: 40, bottom: 410, titles: titles(50, 450) });
+    const inner = tall(190, 460, { titles: titles(200, 300) });
+    const before = geometry({ lines, notes, boxes: [outer, inner] });
+    assert.deepEqual(placeEdges(before), [125, 133]);
+    const crossed = geometry({ lines, notes, boxes: [outer, { ...inner, left: 133 }] });
+    assert.ok(findMisplaced(before, crossed).includes('box 2 is no longer inside box 1'));
+  });
+
+  it('reports a line that did not reach the new edge', () => {
+    const edges = [
+      { nth: 1, x1: 30, x2: 460 },
+      { nth: 4, x1: 30, x2: 30 },
+    ];
+    const before = geometry({ boxes: [tall(30, 460, { edges, titles: [] })] });
+    const after = (end) =>
+      geometry({
+        boxes: [
+          tall(87, 460, { titles: [], edges: edges.map((e, i) => ({ ...e, left: [end, 87][i] })) }),
+        ],
+      });
+    assert.deepEqual(findMisplaced(before, after(87)), []);
+    assert.deepEqual(findMisplaced(before, after(130)), ['box 1 edge did not move where intended']);
+  });
+
   it('moves the left line, stretches the others and carries the tab', () => {
     const edges = [
       { nth: 1, x1: 30, x2: 460 },
