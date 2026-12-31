@@ -32,7 +32,8 @@ runs:
       run: |
         # This action lives at <root>/.github/actions/bundles.
         AIF_ROOT="$(cd "$ACTION_PATH/../../.." && pwd)"
-        cd "$AIF_ROOT" && npm ci --omit=dev
+        # Workspaces (MCP servers) are not needed to run `aif`.
+        cd "$AIF_ROOT" && npm ci --omit=dev --workspaces=false
 
     - name: Run aif install
       id: run
