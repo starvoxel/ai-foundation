@@ -20,6 +20,7 @@
     "git_author_name": "Starvoxel AI Agent",
     "git_author_email": "starvoxel.ltd+generalBot@gmail.com",
     "git_token_env": "AI_GIT_TOKEN",
+    "git_signing_key_env": "AI_GIT_SIGNING_KEY",
     "git_signing_required": false
   },
   "secrets": {
