@@ -1,0 +1,44 @@
+name: Mermaid version
+
+# GitHub does not announce Mermaid upgrades, and generated diagram offsets depend
+# on the version. Once a day this reads the version github.com renders with and
+# keeps one `mermaid-version` issue open while it differs from
+# .github/mermaid-watch/version.json. The run fails if the version cannot be read.
+on:
+  schedule:
+    - cron: "37 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Check GitHub's Mermaid version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.x"
+
+      # No token here, so no dependency code sees it.
+      - name: Install the browser
+        working-directory: .github/mermaid-watch
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Check the version
+        run: node .github/scripts/mermaid-version.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PROBE_URL: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/.github/mermaid-watch/probe.md
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
