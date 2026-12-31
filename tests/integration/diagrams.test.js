@@ -49,6 +49,25 @@ describe(
       }
     });
 
+    it('draws in Trebuchet unless the diagram sets a font of its own', async () => {
+      const { openRenderer } = await import('../../lib/diagrams/browser.js');
+      const renderer = await openRenderer();
+      try {
+        const width = async (head) => {
+          const code = `${head}sequenceDiagram\n  A->>B: send every transaction in batches`;
+          const [text] = (await renderer.render(code)).messages[0].texts;
+          return Math.round(text.right - text.left);
+        };
+        const plain = await width('');
+        assert.equal(await width('%% fontFamily\n'), plain);
+        const css = '%%{init: {"themeCSS":".messageText{font-family:monospace}"}}%%\n';
+        assert.notEqual(await width(css), plain);
+        assert.notEqual(await width('%%{init: {"fontFamily":"monospace"}}%%\n'), plain);
+      } finally {
+        await renderer.close();
+      }
+    });
+
     it('lays out the fixtures, reports only the box too narrow for its title, and is stable', async () => {
       const { openRenderer } = await import('../../lib/diagrams/browser.js');
       const renderer = await openRenderer();
