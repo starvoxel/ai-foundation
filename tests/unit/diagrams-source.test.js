@@ -272,5 +272,6 @@ describe('line breaks by default', () => {
 
   it('matches drawn text to written text', () => {
     assert.equal(textKey('[one two]'), textKey('one<br/>two'));
+    assert.equal(textKey('a#59; #quot;b#quot;'), textKey('a; "b"'));
   });
 });

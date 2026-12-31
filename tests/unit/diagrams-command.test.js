@@ -91,6 +91,38 @@ describe('fixText with hand-written offsets', () => {
   });
 });
 
+describe('fixText line breaking', () => {
+  it('narrows a short failing line until it breaks', async () => {
+    const renderer = fakeRenderer();
+    // The message fails while unbroken, though it is narrower than the first limit.
+    renderer.measure = async (words) => words.map((word) => (word === ' ' ? 5 : 70));
+    renderer.render = async (code) => {
+      const text = /A->>C: (.*)/.exec(code)[1];
+      const wide = !text.includes('<br/>');
+      const moved = code.includes('translate(');
+      const left = wide ? 60 : moved ? 125 : 200;
+      return {
+        left: 0,
+        right: 500,
+        lines: [100, 250, 400].map((x) => ({ x0: x - 1, x1: x + 1, top: 0, bottom: 500 })),
+        notes: [],
+        boxes: [],
+        messages: [
+          {
+            x1: 100,
+            x2: 400,
+            texts: [{ nth: 1, text, left, right: left + (wide ? 380 : 100), top: 9, bottom: 25 }],
+          },
+        ],
+      };
+    };
+    const source = DIAGRAM.replace('hello', 'hello there');
+    const { text, results } = await fixText(source, async () => renderer);
+    assert.equal(results[0].outcome, 'fixed');
+    assert.match(text, /A->>C: hello<br\/>there/);
+  });
+});
+
 describe('fixText line endings', () => {
   it('keeps each line ending and a byte order mark', async () => {
     const text = `\uFEFFone\ntwo\r\n${DIAGRAM.replaceAll('\n', '\r\n')}end\n`;

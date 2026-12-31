@@ -166,12 +166,12 @@ sequenceDiagram
 
 ```mermaid
 %%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan,g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan,g:nth-of-type(8) text:nth-of-type(5),g:nth-of-type(8) text:nth-of-type(5) tspan,g:nth-of-type(8) text:nth-of-type(6),g:nth-of-type(8) text:nth-of-type(6) tspan,g:nth-of-type(8) text:nth-of-type(7),g:nth-of-type(8) text:nth-of-type(7) tspan{text-anchor:start!important}text.messageText:nth-of-type(1){transform:translate(1px,0px)}g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(4){transform:translate(-216px,15px)}g:nth-of-type(8) text:nth-of-type(5),g:nth-of-type(8) text:nth-of-type(6),g:nth-of-type(8) text:nth-of-type(7){transform:translate(-191px,0px)}.aif-layout-end{}"}}%%
-%% aif-diagram v=12.4.1 hash=f78c36348a01
+%% aif-diagram v=12.4.1 hash=29f4e770effc
 sequenceDiagram
   participant Page
   participant Host
   participant Disk
-  alt the file changed on disk<br/>since the last time the<br/>page read it
+  alt the file changed on<br/>disk since the last time<br/>the page read it
     Page->>Host: warn
   else the file is exactly as it<br/>was when the page last<br/>read it
     Host->>Disk: write
@@ -186,7 +186,7 @@ sequenceDiagram
   participant Page
   participant Host
   participant Disk
-  opt only when the<br/>person has<br/>asked for a<br/>manual save<br/>from the<br/>menu
+  opt only when<br/>the person<br/>has asked for<br/>a manual<br/>save from the<br/>menu
     Page->>Page: mark it
   end
 ```
@@ -301,15 +301,15 @@ sequenceDiagram
 ## long-messages
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}text.messageText:nth-of-type(1),text.messageText:nth-of-type(5),text.messageText:nth-of-type(6){transform:translate(-1px,0px)}g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-370px,15px)}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-345px,0px)}.aif-layout-end{}"}}%%
-%% aif-diagram v=12.4.1 hash=2a5aa82daaf8
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}text.messageText:nth-of-type(1),text.messageText:nth-of-type(4),text.messageText:nth-of-type(5),text.messageText:nth-of-type(6){transform:translate(-1px,0px)}g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-338px,15px)}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-313px,0px)}.aif-layout-end{}"}}%%
+%% aif-diagram v=12.4.1 hash=21817b1cbe78
 sequenceDiagram
   participant Page
   participant Host
   participant Disk
   alt the usual path
     Page->>Host: send every transaction in batches of five<br/>hundred rows
-    Host->>Disk: write a temporary file, flush it, then rename it<br/>over the target
+    Host->>Disk: write a temporary file, flush it, then<br/>rename it over the target
   else the other path
     Host-->>Page: a typed failure with a plain message and no<br/>file content
   end
