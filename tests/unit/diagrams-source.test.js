@@ -170,6 +170,14 @@ describe('input that must survive', () => {
     });
   });
 
+  it('merges nested settings from several init lines at every depth', () => {
+    const code =
+      '%%{init: {"themeVariables":{"a":1,"c":{"d":1}}}}%%\n%%{init: {"themeVariables":{"b":2,"c":{"e":2}}}}%%\nsequenceDiagram';
+    assert.deepEqual(readInit(code).config, {
+      themeVariables: { a: 1, b: 2, c: { d: 1, e: 2 } },
+    });
+  });
+
   it('refuses themeCSS in front matter', () => {
     const code = '---\nconfig:\n  themeCSS: ".x{}"\n---\nsequenceDiagram';
     assert.throws(() => stripOwned(code), /front matter/);
