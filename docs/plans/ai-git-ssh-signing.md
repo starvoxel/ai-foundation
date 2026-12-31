@@ -2,9 +2,13 @@
 
 | Field       | Value                             |
 | ----------- | --------------------------------- |
-| Status      | Approved                          |
+| Status      | Done                              |
 | Approved by | jeremysmellie@gmail.com (in chat) |
 | Created     | 2026-11-05                        |
+
+## Outcome
+
+Signing is on in ai-foundation (#298) and Folio (starvoxel/folio#248). Commits pushed from a fresh cloud session of each on 2026-12-31 report `verified: true, reason: valid`. Two things changed from the plan: a `secrets.run` wrapper that fails before git starts now follows `git_signing_required` instead of always stopping the command, and the cloud Setup script installs `openssh-client`.
 
 ## Goal
 
