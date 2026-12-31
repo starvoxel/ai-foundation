@@ -16,6 +16,7 @@ import {
   isSequence,
   markerLine,
   readInit,
+  splitStatements,
   stripOwned,
   wordsOf,
   wrapText,
@@ -85,7 +86,11 @@ describe('init directive', () => {
       marker: markerLine('12.4.1', config, 'x'),
     });
     assert.match(code, /^%%\{init: .*\}%%\n%% aif-diagram v=12\.4\.1 hash=[0-9a-f]{12}\n/);
-    assert.deepEqual(stripOwned(code), { config, body: 'sequenceDiagram\n  A->>B: x' });
+    // The box margin stays: it cannot be told apart from the author's own.
+    assert.deepEqual(stripOwned(code), {
+      config: { ...config, sequence: { mirrorActors: false, boxTextMargin: 20 } },
+      body: 'sequenceDiagram\n  A->>B: x',
+    });
   });
 
   it('adds no init line when there is nothing to set', () => {
@@ -126,5 +131,47 @@ describe('the Mermaid version', () => {
       read('package.json').dependencies.mermaid,
       read('version.json').githubMermaidVersion,
     );
+  });
+});
+
+describe('input that must survive', () => {
+  const wrap = (body) => wrapText(body, widths(wordsOf(body)), 100);
+
+  it('leaves a mermaid fence quoted inside another fence alone', () => {
+    const lines = ['````markdown', '```mermaid', 'sequenceDiagram', '```', '````'];
+    assert.deepEqual(findBlocks(lines), []);
+  });
+
+  it('wraps each semicolon separated statement on its own, keeping entity codes', () => {
+    assert.deepEqual(splitStatements('a#59;b;c # d'), ['a#59;b', ';', 'c ', '# d', '']);
+    assert.equal(
+      wrap('  A->>B: aaaaaa bbbbbb; B->>A: ok # cccccc dddddd'),
+      '  A->>B: aaaaaa<br/>bbbbbb; B->>A: ok # cccccc dddddd',
+    );
+  });
+
+  it('does not break descriptions, titles, comments or math', () => {
+    for (const body of [
+      'accDescr {\n  A->>B: aaaaaa bbbbbb cccccc\n}',
+      'title A->>B: aaaaaa bbbbbb cccccc',
+      '%% A->>B: aaaaaa bbbbbb cccccc',
+      'A->>B: $$aaaaaa + bbbbbb + cccccc$$',
+    ]) {
+      assert.equal(wrap(body), body);
+    }
+  });
+
+  it('merges two init lines and keeps an author box margin', () => {
+    const code =
+      '%%{init: {"theme":"dark"}}%%\n%%{init: {"sequence":{"boxTextMargin":20}}}%%\nsequenceDiagram';
+    assert.deepEqual(stripOwned(code), {
+      config: { theme: 'dark', sequence: { boxTextMargin: 20 } },
+      body: 'sequenceDiagram',
+    });
+  });
+
+  it('refuses themeCSS in front matter', () => {
+    const code = '---\nconfig:\n  themeCSS: ".x{}"\n---\nsequenceDiagram';
+    assert.throws(() => stripOwned(code), /front matter/);
   });
 });

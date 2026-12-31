@@ -44,7 +44,7 @@ Mermaid has no setting for box title alignment and centres message text over its
 2. The diagram is rendered and measured. Each message moves to the free stretch within its arrow (a self-message beside its lifeline); each box title starts in the first free stretch of its box, below the tab.
 3. It is rendered again and verified. Anything still crossed or overlapping is reported as unfixable.
 
-The tool owns its `themeCSS` block, `boxTextMargin` and an `%% aif-diagram v=… hash=…` comment, and keeps the author's other init settings; a diagram with problems gets no comment. `%% aif-diagram-allow: <reason>` skips a diagram.
+The tool owns its `themeCSS` block, `boxTextMargin` and an `%% aif-diagram v=… hash=…` comment, and keeps the author's other init settings; a diagram with problems gets no comment. Only messages and titles are broken (not descriptions, comments or math); a file that is not UTF-8, or a diagram with `themeCSS` in front matter, is refused. `%% aif-diagram-allow: <reason>` skips a diagram.
 
 ## Important Interfaces
 

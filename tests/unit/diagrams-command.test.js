@@ -72,6 +72,17 @@ describe('fixText', () => {
   });
 });
 
+describe('fixText line endings', () => {
+  it('keeps each line ending and a byte order mark', async () => {
+    const text = `\uFEFFone\ntwo\r\n${DIAGRAM.replaceAll('\n', '\r\n')}end\n`;
+    const fixed = await fixText(text, async () => fakeRenderer());
+    assert.ok(fixed.text.startsWith('\uFEFFone\ntwo\r\n'));
+    assert.ok(fixed.text.endsWith('```\r\nend\n'));
+    const plain = 'one\ntwo\r\n';
+    assert.equal((await fixText(plain, async () => fakeRenderer())).text, plain);
+  });
+});
+
 describe('runDiagrams', () => {
   const run = async (positional, cwd, open) => {
     const lines = [];
@@ -108,6 +119,20 @@ describe('runDiagrams', () => {
       assert.equal(lines[1], 'a.md:3 error: no browser');
       assert.equal((await run(['fix'], dir, open)).code, 1);
       assert.equal((await run([], dir, open)).code, 1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a file that is not UTF-8 and leaves its bytes alone', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'aif-diagrams-'));
+    try {
+      const bytes = Buffer.concat([Buffer.from('caf'), Buffer.from([0xe9]), Buffer.from(DIAGRAM)]);
+      writeFileSync(join(dir, 'a.md'), bytes);
+      const { code, lines } = await run(['fix', 'a.md'], dir, async () => fakeRenderer());
+      assert.equal(code, 1);
+      assert.match(lines[0], /not valid UTF-8/);
+      assert.deepEqual(readFileSync(join(dir, 'a.md')), bytes);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
