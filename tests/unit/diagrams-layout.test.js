@@ -12,6 +12,7 @@ import {
   buildCss,
   failingTexts,
   findMisplaced,
+  placeEdges,
   findProblems,
   freeSpans,
   placeMessage,
@@ -146,6 +147,49 @@ describe('grouping titles', () => {
     assert.equal(buildCss(withGroup(10)), '');
     assert.deepEqual(findProblems(withGroup(25)), ['group 1 title is behind its participants']);
     assert.deepEqual(findProblems(withGroup(10)), []);
+  });
+});
+
+describe('box edges', () => {
+  const tall = (left, right, extra = {}) => ({
+    nth: 1,
+    left,
+    right,
+    top: 50,
+    bottom: 400,
+    tab: null,
+    label: null,
+    titles: [{ nth: 2, x: 250, head: true, ...rect(200, 300) }],
+    ...extra,
+  });
+
+  it('pulls an edge in to just before the first lifeline, keeping nested ones apart', () => {
+    const outer = tall(30, 460, { top: 40, bottom: 410 });
+    const inner = tall(40, 450);
+    assert.deepEqual(placeEdges(geometry({ boxes: [outer, inner] })), [79, 87]);
+  });
+
+  it('grows leftwards to fit the title when a note blocks the way, within limits', () => {
+    const lines = [line(250), line(400)];
+    const notes = [rect(200, 240, 200, 230)];
+    const at = (titles) =>
+      placeEdges(geometry({ lines, notes, boxes: [tall(190, 460, { titles })] }));
+    assert.deepEqual(at([{ nth: 2, x: 250, head: true, ...rect(200, 300) }]), [133]);
+    assert.deepEqual(at([{ nth: 2, x: 250, head: true, ...rect(100, 400) }]), [190]);
+  });
+
+  it('moves the left line, stretches the others and carries the tab', () => {
+    const edges = [
+      { nth: 1, x1: 30, x2: 460 },
+      { nth: 4, x1: 30, x2: 30 },
+    ];
+    const box = tall(30, 460, { edges, tab: rect(30, 80, 50, 70), label: rect(40, 70, 52, 68) });
+    const css = buildCss(geometry({ boxes: [box] }));
+    assert.match(css, /line:nth-of-type\(1\)\{transform:scaleX\(0\.8674\)\}/);
+    assert.match(css, /line:nth-of-type\(4\)[^{]*\{transform:translate\(57px,0px\)\}/);
+    assert.match(css, /labelBox[^{]*\{transform:translate\(57px,0px\)\}/);
+    assert.match(css, /transform-box:fill-box/);
+    assert.doesNotMatch(css, /[<>]/);
   });
 });
 

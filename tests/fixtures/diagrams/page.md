@@ -5,7 +5,7 @@ Output of `aif diagrams fix` on `source.md`, to check on GitHub. `long-title-nar
 ## alt-else
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-216px,15px)}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-191px,0px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(-2px,-9px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-216px,15px)}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-191px,0px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0047)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0047)}g:nth-of-type(8) line:nth-of-type(5){transform:scaleX(1.0047)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=63a0b5adbe11
 sequenceDiagram
   participant Page
@@ -22,7 +22,7 @@ sequenceDiagram
 ## opt
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-116px,15px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(-2px,-10px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-116px,15px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0090)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0090)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=b5304ecffe1a
 sequenceDiagram
   participant Page
@@ -37,7 +37,7 @@ sequenceDiagram
 ## loop
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-216px,15px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(-2px,-10px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-216px,15px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0047)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0047)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=cadc0d375423
 sequenceDiagram
   participant Page
@@ -52,7 +52,7 @@ sequenceDiagram
 ## break
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-116px,15px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(-2px,-9px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-116px,15px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0090)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0090)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=5b1ac2232123
 sequenceDiagram
   participant Page
@@ -68,7 +68,7 @@ sequenceDiagram
 ## par
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan,g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-216px,15px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(4){transform:translate(-191px,0px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan,g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(-2px,-10px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-216px,15px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(4){transform:translate(-191px,0px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0047)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0047)}g:nth-of-type(8) line:nth-of-type(5){transform:scaleX(1.0047)}g:nth-of-type(8) line:nth-of-type(6){transform:scaleX(1.0047)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=fae4bfb215ff
 sequenceDiagram
   participant Page
@@ -86,7 +86,7 @@ sequenceDiagram
 ## critical
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan,g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-116px,15px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(4){transform:translate(-91px,0px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan,g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(-2px,-9px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-116px,15px)}g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(4){transform:translate(-91px,0px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0090)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0090)}g:nth-of-type(8) line:nth-of-type(5){transform:scaleX(1.0090)}g:nth-of-type(8) line:nth-of-type(6){transform:scaleX(1.0090)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=d2f700279e96
 sequenceDiagram
   participant Page
@@ -104,7 +104,7 @@ sequenceDiagram
 ## three-level-nesting
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan,g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2) tspan{text-anchor:start!important}text.messageText:nth-of-type(2){transform:translate(1px,0px)}g:nth-of-type(8) .labelText,g:nth-of-type(10) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-116px,15px)}g:nth-of-type(9) .labelText{transform:translate(0px,-9px)}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2){transform:translate(-221px,15px)}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-196px,0px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan,g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2) tspan{text-anchor:start!important}text.messageText:nth-of-type(2){transform:translate(1px,0px)}g:nth-of-type(8) .labelText{transform:translate(-2px,-10px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4),g:nth-of-type(9) .labelBox,g:nth-of-type(9) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-116px,15px)}g:nth-of-type(9) .labelText{transform:translate(-2px,-9px)}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2){transform:translate(-221px,15px)}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-196px,0px)}g:nth-of-type(10) .labelText{transform:translate(0px,-10px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0090)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0090)}g:nth-of-type(9) line:nth-of-type(1){transform:scaleX(1.0046)}g:nth-of-type(9) line:nth-of-type(3){transform:scaleX(1.0046)}g:nth-of-type(9) line:nth-of-type(5){transform:scaleX(1.0046)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=b35d0db91eb4
 sequenceDiagram
   participant Page
@@ -125,7 +125,7 @@ sequenceDiagram
 ## siblings
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan,g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2) tspan,g:nth-of-type(11) text:nth-of-type(2),g:nth-of-type(11) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText,g:nth-of-type(9) .labelText,g:nth-of-type(10) .labelText,g:nth-of-type(11) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(11) text:nth-of-type(2){transform:translate(-116px,15px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan,g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2) tspan,g:nth-of-type(11) text:nth-of-type(2),g:nth-of-type(11) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText,g:nth-of-type(9) .labelText,g:nth-of-type(10) .labelText,g:nth-of-type(11) .labelText{transform:translate(-2px,-10px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4),g:nth-of-type(9) .labelBox,g:nth-of-type(9) line:nth-of-type(4),g:nth-of-type(10) .labelBox,g:nth-of-type(10) line:nth-of-type(4),g:nth-of-type(11) .labelBox,g:nth-of-type(11) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(11) text:nth-of-type(2){transform:translate(-116px,15px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0090)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0090)}g:nth-of-type(9) line:nth-of-type(1){transform:scaleX(1.0090)}g:nth-of-type(9) line:nth-of-type(3){transform:scaleX(1.0090)}g:nth-of-type(10) line:nth-of-type(1){transform:scaleX(1.0090)}g:nth-of-type(10) line:nth-of-type(3){transform:scaleX(1.0090)}g:nth-of-type(11) line:nth-of-type(1){transform:scaleX(1.0090)}g:nth-of-type(11) line:nth-of-type(3){transform:scaleX(1.0090)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=d6fd59d0fda9
 sequenceDiagram
   participant Page
@@ -148,7 +148,7 @@ sequenceDiagram
 ## box-on-the-right
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-116px,15px)}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-91px,0px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(-2px,-9px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-116px,15px)}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-91px,0px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0090)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0090)}g:nth-of-type(8) line:nth-of-type(5){transform:scaleX(1.0090)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=b6090100f3b8
 sequenceDiagram
   participant Page
@@ -165,7 +165,7 @@ sequenceDiagram
 ## long-titles
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan,g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan,g:nth-of-type(8) text:nth-of-type(5),g:nth-of-type(8) text:nth-of-type(5) tspan,g:nth-of-type(8) text:nth-of-type(6),g:nth-of-type(8) text:nth-of-type(6) tspan,g:nth-of-type(8) text:nth-of-type(7),g:nth-of-type(8) text:nth-of-type(7) tspan{text-anchor:start!important}text.messageText:nth-of-type(1){transform:translate(1px,0px)}g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(4){transform:translate(-216px,15px)}g:nth-of-type(8) text:nth-of-type(5),g:nth-of-type(8) text:nth-of-type(6),g:nth-of-type(8) text:nth-of-type(7){transform:translate(-191px,0px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan,g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan,g:nth-of-type(8) text:nth-of-type(5),g:nth-of-type(8) text:nth-of-type(5) tspan,g:nth-of-type(8) text:nth-of-type(6),g:nth-of-type(8) text:nth-of-type(6) tspan,g:nth-of-type(8) text:nth-of-type(7),g:nth-of-type(8) text:nth-of-type(7) tspan{text-anchor:start!important}text.messageText:nth-of-type(1){transform:translate(1px,0px)}g:nth-of-type(8) .labelText{transform:translate(-2px,-9px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(4){transform:translate(-216px,15px)}g:nth-of-type(8) text:nth-of-type(5),g:nth-of-type(8) text:nth-of-type(6),g:nth-of-type(8) text:nth-of-type(7){transform:translate(-191px,0px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0047)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0047)}g:nth-of-type(8) line:nth-of-type(5){transform:scaleX(1.0047)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=29f4e770effc
 sequenceDiagram
   participant Page
@@ -181,12 +181,11 @@ sequenceDiagram
 ## long-title-narrow-box
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}text.messageText:nth-of-type(1){transform:translate(28px,0px)}g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}.aif-layout-end{}"}}%%
 sequenceDiagram
   participant Page
   participant Host
   participant Disk
-  opt only when<br/>the person<br/>has asked for<br/>a manual<br/>save from the<br/>menu
+  opt only when the person has asked for a manual save from the menu
     Page->>Page: mark it
   end
 ```
@@ -194,7 +193,7 @@ sequenceDiagram
 ## title-with-br
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan,g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan,g:nth-of-type(8) text:nth-of-type(5),g:nth-of-type(8) text:nth-of-type(5) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(3){transform:translate(-216px,15px)}g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(5){transform:translate(-191px,0px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan,g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(4) tspan,g:nth-of-type(8) text:nth-of-type(5),g:nth-of-type(8) text:nth-of-type(5) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(-2px,-9px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(3){transform:translate(-216px,15px)}g:nth-of-type(8) text:nth-of-type(4),g:nth-of-type(8) text:nth-of-type(5){transform:translate(-191px,0px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0047)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0047)}g:nth-of-type(8) line:nth-of-type(5){transform:scaleX(1.0047)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=2980a3ea196e
 sequenceDiagram
   participant Page
@@ -210,7 +209,7 @@ sequenceDiagram
 ## untitled
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2){transform:translate(-127px,15px)}g:nth-of-type(9) .labelText{transform:translate(0px,-10px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(-2px,-9px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4),g:nth-of-type(9) .labelBox,g:nth-of-type(9) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2){transform:translate(-127px,15px)}g:nth-of-type(9) .labelText{transform:translate(-2px,-10px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0090)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0090)}g:nth-of-type(8) line:nth-of-type(5){transform:scaleX(1.0090)}g:nth-of-type(9) line:nth-of-type(1){transform:scaleX(1.0090)}g:nth-of-type(9) line:nth-of-type(3){transform:scaleX(1.0090)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=86f9df40babc
 sequenceDiagram
   participant Page
@@ -229,7 +228,7 @@ sequenceDiagram
 ## two-parts
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(6) text:nth-of-type(2),g:nth-of-type(6) text:nth-of-type(2) tspan,g:nth-of-type(6) text:nth-of-type(3),g:nth-of-type(6) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(6) .labelText{transform:translate(0px,-9px)}g:nth-of-type(6) text:nth-of-type(2){transform:translate(-116px,15px)}g:nth-of-type(6) text:nth-of-type(3){transform:translate(-91px,0px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(6) text:nth-of-type(2),g:nth-of-type(6) text:nth-of-type(2) tspan,g:nth-of-type(6) text:nth-of-type(3),g:nth-of-type(6) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(6) .labelText{transform:translate(-2px,-9px)}g:nth-of-type(6) .labelBox,g:nth-of-type(6) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(6) text:nth-of-type(2){transform:translate(-116px,15px)}g:nth-of-type(6) text:nth-of-type(3){transform:translate(-91px,0px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(6) line:nth-of-type(1){transform:scaleX(1.0090)}g:nth-of-type(6) line:nth-of-type(3){transform:scaleX(1.0090)}g:nth-of-type(6) line:nth-of-type(5){transform:scaleX(1.0090)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=9af41a622155
 sequenceDiagram
   participant Page
@@ -244,7 +243,7 @@ sequenceDiagram
 ## six-parts
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(14) text:nth-of-type(2),g:nth-of-type(14) text:nth-of-type(2) tspan,g:nth-of-type(15) text:nth-of-type(2),g:nth-of-type(15) text:nth-of-type(2) tspan,g:nth-of-type(15) text:nth-of-type(3),g:nth-of-type(15) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(14) .labelText{transform:translate(0px,-10px)}g:nth-of-type(14) text:nth-of-type(2){transform:translate(-216px,15px)}g:nth-of-type(15) .labelText{transform:translate(0px,-9px)}g:nth-of-type(15) text:nth-of-type(2){transform:translate(-521px,15px)}g:nth-of-type(15) text:nth-of-type(3){transform:translate(-496px,0px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(14) text:nth-of-type(2),g:nth-of-type(14) text:nth-of-type(2) tspan,g:nth-of-type(15) text:nth-of-type(2),g:nth-of-type(15) text:nth-of-type(2) tspan,g:nth-of-type(15) text:nth-of-type(3),g:nth-of-type(15) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(14) .labelText{transform:translate(-2px,-10px)}g:nth-of-type(14) .labelBox,g:nth-of-type(14) line:nth-of-type(4),g:nth-of-type(15) .labelBox,g:nth-of-type(15) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(14) text:nth-of-type(2){transform:translate(-216px,15px)}g:nth-of-type(15) .labelText{transform:translate(-2px,-9px)}g:nth-of-type(15) text:nth-of-type(2){transform:translate(-521px,15px)}g:nth-of-type(15) text:nth-of-type(3){transform:translate(-496px,0px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(14) line:nth-of-type(1){transform:scaleX(1.0047)}g:nth-of-type(14) line:nth-of-type(3){transform:scaleX(1.0047)}g:nth-of-type(15) line:nth-of-type(1){transform:scaleX(1.0019)}g:nth-of-type(15) line:nth-of-type(3){transform:scaleX(1.0019)}g:nth-of-type(15) line:nth-of-type(5){transform:scaleX(1.0019)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=e2a79044cf92
 sequenceDiagram
   participant User
@@ -286,7 +285,7 @@ sequenceDiagram
 ## self-message-first
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}text.messageText:nth-of-type(1){transform:translate(64px,0px)}g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-79px,15px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}text.messageText:nth-of-type(1){transform:translate(64px,0px)}g:nth-of-type(8) .labelText{transform:translate(71px,-10px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4){transform:translate(71px,0px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-79px,15px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(0.7593)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(0.7593)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=78ad17c3fe87
 sequenceDiagram
   participant Page
@@ -301,7 +300,7 @@ sequenceDiagram
 ## long-messages
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}text.messageText:nth-of-type(1),text.messageText:nth-of-type(4),text.messageText:nth-of-type(5),text.messageText:nth-of-type(6){transform:translate(-1px,0px)}g:nth-of-type(8) .labelText{transform:translate(0px,-9px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-338px,15px)}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-313px,0px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(8) text:nth-of-type(3),g:nth-of-type(8) text:nth-of-type(3) tspan{text-anchor:start!important}text.messageText:nth-of-type(1),text.messageText:nth-of-type(4),text.messageText:nth-of-type(5),text.messageText:nth-of-type(6){transform:translate(-1px,0px)}g:nth-of-type(8) .labelText{transform:translate(-2px,-9px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-338px,15px)}g:nth-of-type(8) text:nth-of-type(3){transform:translate(-313px,0px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0030)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0030)}g:nth-of-type(8) line:nth-of-type(5){transform:scaleX(1.0030)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=21817b1cbe78
 sequenceDiagram
   participant Page
@@ -318,7 +317,7 @@ sequenceDiagram
 ## autonumber-activation
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2) tspan,g:nth-of-type(10) text:nth-of-type(3),g:nth-of-type(10) text:nth-of-type(3) tspan{text-anchor:start!important}text.messageText:nth-of-type(1),text.messageText:nth-of-type(3){transform:translate(3px,0px)}g:nth-of-type(10) .labelText{transform:translate(0px,-9px)}g:nth-of-type(10) text:nth-of-type(2){transform:translate(-218px,15px)}g:nth-of-type(10) text:nth-of-type(3){transform:translate(-193px,0px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(10) text:nth-of-type(2),g:nth-of-type(10) text:nth-of-type(2) tspan,g:nth-of-type(10) text:nth-of-type(3),g:nth-of-type(10) text:nth-of-type(3) tspan{text-anchor:start!important}text.messageText:nth-of-type(1),text.messageText:nth-of-type(3){transform:translate(3px,0px)}g:nth-of-type(10) .labelText{transform:translate(-2px,-9px)}g:nth-of-type(10) .labelBox,g:nth-of-type(10) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(10) text:nth-of-type(2){transform:translate(-218px,15px)}g:nth-of-type(10) text:nth-of-type(3){transform:translate(-193px,0px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(10) line:nth-of-type(1){transform:scaleX(1.0047)}g:nth-of-type(10) line:nth-of-type(3){transform:scaleX(1.0047)}g:nth-of-type(10) line:nth-of-type(5){transform:scaleX(1.0047)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=ce44878b128b
 sequenceDiagram
   participant Page
@@ -338,7 +337,7 @@ sequenceDiagram
 ## rect-background
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-116px,15px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan{text-anchor:start!important}g:nth-of-type(8) .labelText{transform:translate(-2px,-10px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-116px,15px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0090)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0090)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=5884db672e70
 sequenceDiagram
   participant Page
@@ -355,7 +354,7 @@ sequenceDiagram
 ## actors-and-grouped-parts
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(1) text.text{transform:translate(0px,-12px)}g:nth-of-type(9) .labelText{transform:translate(0px,-9px)}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-226px,15px)}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-201px,0px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}g:nth-of-type(1) text.text{transform:translate(0px,-12px)}g:nth-of-type(9) .labelText{transform:translate(-2px,-9px)}g:nth-of-type(9) .labelBox,g:nth-of-type(9) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-226px,15px)}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-201px,0px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(9) line:nth-of-type(1){transform:scaleX(1.0045)}g:nth-of-type(9) line:nth-of-type(3){transform:scaleX(1.0045)}g:nth-of-type(9) line:nth-of-type(5){transform:scaleX(1.0045)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=cbfde5471db6
 sequenceDiagram
   actor User
@@ -374,7 +373,7 @@ sequenceDiagram
 ## close-guard
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}text.messageText:nth-of-type(2){transform:translate(53px,0px)}text.messageText:nth-of-type(4){transform:translate(37px,0px)}text.messageText:nth-of-type(5){transform:translate(-98px,0px)}text.messageText:nth-of-type(6){transform:translate(-1px,0px)}g:nth-of-type(8) .labelText{transform:translate(0px,-10px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-124px,15px)}g:nth-of-type(9) .labelText{transform:translate(0px,-9px)}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-188px,15px)}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-163px,0px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(8) text:nth-of-type(2),g:nth-of-type(8) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(2),g:nth-of-type(9) text:nth-of-type(2) tspan,g:nth-of-type(9) text:nth-of-type(3),g:nth-of-type(9) text:nth-of-type(3) tspan{text-anchor:start!important}text.messageText:nth-of-type(2){transform:translate(53px,0px)}text.messageText:nth-of-type(4){transform:translate(37px,0px)}text.messageText:nth-of-type(5){transform:translate(-98px,0px)}text.messageText:nth-of-type(6){transform:translate(-1px,0px)}g:nth-of-type(8) .labelText{transform:translate(-2px,-10px)}g:nth-of-type(8) .labelBox,g:nth-of-type(8) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(8) text:nth-of-type(2){transform:translate(-124px,15px)}g:nth-of-type(9) .labelText{transform:translate(63px,-9px)}g:nth-of-type(9) .labelBox,g:nth-of-type(9) line:nth-of-type(4){transform:translate(63px,0px)}g:nth-of-type(9) text:nth-of-type(2){transform:translate(-188px,15px)}g:nth-of-type(9) text:nth-of-type(3){transform:translate(-163px,0px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(8) line:nth-of-type(1){transform:scaleX(1.0084)}g:nth-of-type(8) line:nth-of-type(3){transform:scaleX(1.0084)}g:nth-of-type(9) line:nth-of-type(1){transform:scaleX(0.8770)}g:nth-of-type(9) line:nth-of-type(3){transform:scaleX(0.8770)}g:nth-of-type(9) line:nth-of-type(5){transform:scaleX(0.8770)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=57ce21ca9701
 sequenceDiagram
   participant Page
@@ -411,7 +410,7 @@ sequenceDiagram
 ## skipped-lifelines
 
 ```mermaid
-%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(12) text:nth-of-type(2),g:nth-of-type(12) text:nth-of-type(2) tspan{text-anchor:start!important}text.messageText:nth-of-type(1),text.messageText:nth-of-type(5){transform:translate(-97px,0px)}text.messageText:nth-of-type(2){transform:translate(3px,0px)}text.messageText:nth-of-type(3),text.messageText:nth-of-type(4){transform:translate(97px,0px)}g:nth-of-type(12) .labelText{transform:translate(0px,-9px)}g:nth-of-type(12) text:nth-of-type(2){transform:translate(-216px,15px)}.aif-layout-end{}"}}%%
+%%{init: {"sequence":{"boxTextMargin":20},"themeCSS":".aif-layout{}g:nth-of-type(12) text:nth-of-type(2),g:nth-of-type(12) text:nth-of-type(2) tspan{text-anchor:start!important}text.messageText:nth-of-type(1),text.messageText:nth-of-type(5){transform:translate(-97px,0px)}text.messageText:nth-of-type(2){transform:translate(3px,0px)}text.messageText:nth-of-type(3),text.messageText:nth-of-type(4){transform:translate(97px,0px)}g:nth-of-type(12) .labelText{transform:translate(-2px,-9px)}g:nth-of-type(12) .labelBox,g:nth-of-type(12) line:nth-of-type(4){transform:translate(-2px,0px)}g:nth-of-type(12) text:nth-of-type(2){transform:translate(-216px,15px)}.loopLine{transform-box:fill-box;transform-origin:100% 50%;vector-effect:non-scaling-stroke}g:nth-of-type(12) line:nth-of-type(1){transform:scaleX(1.0047)}g:nth-of-type(12) line:nth-of-type(3){transform:scaleX(1.0047)}.aif-layout-end{}"}}%%
 %% aif-diagram v=12.4.1 hash=d22a50419b78
 sequenceDiagram
   participant Page

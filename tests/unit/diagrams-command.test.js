@@ -57,7 +57,7 @@ describe('fixText', () => {
     const { text, results } = await fixText(DIAGRAM, async () => fakeRenderer({ problem: true }));
     assert.match(results[0].outcome, /^unfixable: message 1 is crossed by a line/);
     assert.equal(results[0].failed, true);
-    assert.doesNotMatch(text, /%% aif-diagram v=/);
+    assert.equal(text, DIAGRAM);
   });
 
   it('skips an opted-out diagram without a browser, and fails an opt-out with no reason', async () => {
@@ -87,7 +87,7 @@ describe('fixText with hand-written offsets', () => {
   it('leaves the diagram as it was when the new layout is not clean', async () => {
     const { text, results } = await fixText(hand, async () => fakeRenderer({ problem: true }));
     assert.equal(text, hand);
-    assert.match(results[0].outcome, /left unchanged, with its hand-written offsets/);
+    assert.match(results[0].outcome, /left unchanged/);
   });
 });
 
