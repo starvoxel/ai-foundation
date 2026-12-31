@@ -201,6 +201,52 @@ process.exit(r.status ?? 1);
     assert.equal(signatureStatus(repo, signersFile), 'N');
   });
 
+  /** Rebuild the repo with a `secrets.run` wrapper made of `body`. */
+  function useWrapper(body, aiIdentity = {}) {
+    const wrapper = join(work, 'wrapper.mjs');
+    writeFileSync(wrapper, body, 'utf8');
+    rmSync(repo, { recursive: true, force: true });
+    repo = setUpRepo(aiIdentity, { secrets: { run: ['node', wrapper] } });
+  }
+
+  it('warns and commits unsigned when the secrets wrapper itself fails and signing is not required', () => {
+    useWrapper('process.exit(3);\n', { git_signing_required: false });
+    const r = aiGit(repo, ['commit', '-m', 'unsigned'], { tmp });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /WARNING: .*secrets\.run exited with status 3/);
+    assert.equal(signatureStatus(repo, signersFile), 'N');
+    assert.deepEqual(readdirSync(tmp), []);
+  });
+
+  it('fails without committing when the secrets wrapper itself fails and signing is required', () => {
+    useWrapper('process.exit(3);\n');
+    const r = aiGit(repo, ['commit', '-m', 'unsigned'], { tmp });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /ERROR: .*secrets\.run exited with status 3/);
+    assert.notEqual(run('git', ['rev-parse', '--verify', 'HEAD'], { cwd: repo }).status, 0);
+    assert.deepEqual(readdirSync(tmp), []);
+  });
+
+  it('runs git only once when git fails inside the secrets wrapper', () => {
+    useWrapper(
+      `import { spawnSync } from 'node:child_process';
+const [cmd, ...rest] = process.argv.slice(2);
+process.exit(spawnSync(cmd, rest, { stdio: 'inherit' }).status ?? 1);
+`,
+      { git_signing_required: false },
+    );
+    const hookLog = join(work, 'hook.log');
+    const hook = join(repo, '.git', 'hooks', 'pre-commit');
+    mkdirSync(join(repo, '.git', 'hooks'), { recursive: true });
+    writeFileSync(hook, `#!/bin/sh\necho ran >> "${hookLog.replaceAll('\\', '/')}"\nexit 1\n`, {
+      mode: 0o755,
+    });
+    const r = aiGit(repo, ['commit', '-m', 'refused'], { tmp });
+    assert.notEqual(r.status, 0);
+    assert.equal(readFileSync(hookLog, 'utf8'), 'ran\n');
+    assert.deepEqual(readdirSync(tmp), []);
+  });
+
   it('rejects a malformed key without echoing it', () => {
     const bad = 'not-a-key-hunter2-secret';
     const r = aiGit(repo, ['commit', '-m', 'unsigned'], { key: bad, tmp });

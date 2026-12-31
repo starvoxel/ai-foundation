@@ -218,17 +218,18 @@ The script installs `ai-git` and `aif` from the head of this repo, then runs [`s
 
 - **Head, not a pin.** The environment installs whatever `main` of this repo holds when its cache is built. Because the script runs as root, that means trusting this repo's `main`. `--ignore-scripts` disables package install hooks, and `gh` and `bws` stay version-pinned and checksum-verified. The cache is rebuilt after about seven days, or whenever the pasted text changes, which picks up a newer head.
 - **Forcing a rebuild.** Increase the `# rev:` number and save. Editing `scripts/cloud-setup.sh` in the repo does not rebuild the cache, because the pasted text stays the same.
+- **Commit signing.** The script also installs `openssh-client`, because `ai-git` signs with `ssh-keygen`. If that install fails, setup continues and `ai-git` follows `git_signing_required`. Key setup is in [the signing plan](docs/plans/ai-git-ssh-signing.md#key-setup).
 - **Failures.** A failed `npm install` fails the script (non-zero exit), so a broken setup is never cached.
 
 #### Environment variables
 
 Set these in the environment's **Environment variables**, never in the script:
 
-| Variable            | Value                                                                                                                             |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `GIT_CONFIG_GLOBAL` | `/dev/null`. The harness writes `/root/.gitconfig` with its own identity; this makes a raw `git commit` fail instead of using it. |
-| `BWS_PROJECT_ID`    | Bitwarden Secrets Manager project holding the token named by `ai_identity.git_token_env` (`AI_GIT_TOKEN` here). Not a secret.     |
-| `BWS_ACCESS_TOKEN`  | Machine-account token for that project. The one credential in the environment; scope it to the `ai-git` credentials only.         |
+| Variable            | Value                                                                                                                                                                                                            |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GIT_CONFIG_GLOBAL` | `/dev/null`. The harness writes `/root/.gitconfig` with its own identity; this makes a raw `git commit` fail instead of using it.                                                                                |
+| `BWS_PROJECT_ID`    | Bitwarden Secrets Manager project holding the token named by `ai_identity.git_token_env` (`AI_GIT_TOKEN` here) and the SSH signing key named by `git_signing_key_env` (`AI_GIT_SIGNING_KEY` here). Not a secret. |
+| `BWS_ACCESS_TOKEN`  | Machine-account token for that project. The one credential in the environment; scope it to the `ai-git` credentials only.                                                                                        |
 
 #### SessionStart hook
 

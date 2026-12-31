@@ -29,7 +29,7 @@
 ## Key setup
 
 1. Generate a dedicated, passphrase-less key (it must work non-interactively): `ssh-keygen -t ed25519 -C "ai-git commit signing" -f ./ai-git-signing -N ""`.
-2. Register the public key (`ai-git-signing.pub`) at <https://github.com/settings/ssh/new> with **Key type = Signing Key**. An _Authentication Key_ does not verify commits.
+2. Signed in to GitHub as the account the commit email belongs to (the bot, not the human), register the public key (`ai-git-signing.pub`) at <https://github.com/settings/ssh/new> with **Key type = Signing Key**. An _Authentication Key_ does not verify commits.
 3. Store the private key (full file contents, including the `BEGIN`/`END` lines) in the secrets manager that `secrets.run` points at, under the env var name set in `git_signing_key_env`, and export it into the session environment so `ai-git` does not fetch it per command.
 4. Delete both local key files.
 
