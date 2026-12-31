@@ -31,7 +31,7 @@ sequenceDiagram
   participant Uninstall as aif uninstall
 
   Install->>Manifest: bundle resolves to server/hook X
-  Install->>Manifest: create X's entry if absent; add bundleName to X.installedBy
+  Install->>Manifest: create X's entry if absent, add bundleName to X.installedBy
   Note over Install: files for X are (re)written every install — idempotent
 
   Uninstall->>Manifest: remove bundleName from X.installedBy

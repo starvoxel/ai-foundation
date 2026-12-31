@@ -16,6 +16,7 @@ key_files:
   - lib/cloud-setup-steps.js
   - scripts/cloud-setup-bootstrap.sh
   - lib/commands/config.js
+  - lib/commands/diagrams.js
 ---
 
 > One file per `aif <verb>` subcommand — what each one actually resolves, reads,
@@ -35,6 +36,7 @@ graph TD
   Index["index.js"]
   Init["init.js"]
   Config["config.js"]
+  Diagrams["diagrams.js"]
 
   Resolver["resolver.js (§5.01)"]
   SkillMentions["skill-mentions.js (§5.03)"]
@@ -59,16 +61,17 @@ graph TD
   Index --> Architecture & AiConfig
   Init --> ProjInit
   Config --> AiConfig
+  Diagrams --> Layout["lib/diagrams (§5.09)"]
 ```
 
 ## Motivation
 
-Nine files sharing one uniform shape (parse this command's own args, call straight
+Ten files sharing one uniform shape (parse this command's own args, call straight
 into whichever Core library/Harness adapter does the real work, return) — genuinely
 one cohesive whitebox, not six unrelated responsibilities the way §5.03 is. The
 split from `05_building_blocks.md` isn't because any single command is complex
 enough to need its own diagram (none is); it's the same `key_files`-list-length
-reasoning §5.03 already gives for its own existence: nine files' individual
+reasoning §5.03 already gives for its own existence: ten files' individual
 freshness needs somewhere to be tracked without bloating the Level-1 doc's own
 list past what keeps a rename or deletion there a meaningful signal.
 
@@ -87,6 +90,7 @@ list past what keeps a rename or deletion there a meaningful signal.
 | `index.js`                | Generates the architecture index (`aif index architecture`) on demand, deterministically; `--check` validates the source docs without reading any stored index; `--commit-msg <file>` is the `commit-msg` hook's advisory warning about staged `key_files` with no doc edit or waiver (always exits 0).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `runIndex(parsed, repoRoot)`, `resolveArchitecturePath()`                                             |
 | `init.js`                 | Scaffolds a new project from `projects/_template/`, then installs the integrations (§5.08), interactively or via flags. The template (copied wholesale, dotfile directories included) includes the git hooks and session-start script that keep the gitignored architecture index fresh, `.claude/settings.json`, and a neutral `.gitignore`; the branch-cleanup workflow arrives as the `cleanup` integration, not as a copied script; executable bits are preserved on copy. `--with-default-bundles` then installs every `default: true` bundle for Claude Code at project scope. On success it prints the steps to set up a Claude Code cloud environment (the Setup script from `scripts/cloud-setup-bootstrap.sh`, the environment variable names, the project-scope install to commit, the optional `AIF_AGENT` override), framed by the pure `formatCloudSetupSteps()`; a failed init or install prints none. `--cloud-steps` prints only these steps (exit 1 if the bootstrap file is unreadable), needs no `--name` and scaffolds nothing. | `runInit(parsed, repoRoot)`, `promptForConfig()`, `printCloudSetupSteps()`, `formatCloudSetupSteps()` |
 | `config.js`               | Resolves a single `.aiconfig.json` field to its configured value or documented default (`aif config <key>`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `diagrams.js`             | `aif diagrams fix <files>`: lays out the sequence diagrams in the named markdown files (§5.09) and reports each.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `runDiagrams(parsed, cwd)`, `fixText()`                                                               |
 
 ## Consumers
 

@@ -1,0 +1,58 @@
+---
+section: '05.09'
+title: 'Diagram layout'
+lifecycle: published
+tags: [diagrams, mermaid, layout]
+key_files:
+  - lib/commands/diagrams.js
+  - lib/diagrams/fix.js
+  - lib/diagrams/source.js
+  - lib/diagrams/layout.js
+  - lib/diagrams/in-page.js
+  - lib/diagrams/browser.js
+  - lib/diagrams/package.json
+  - lib/diagrams/version.json
+---
+
+> `aif diagrams fix` makes Mermaid sequence diagrams read well on GitHub: box titles left aligned under their tab, and message text clear of lines.
+
+## Overview Diagram
+
+```mermaid
+graph LR
+  Command["commands/diagrams.js"]
+  Fix["diagrams/fix.js"]
+  Source["diagrams/source.js (pure)"]
+  Layout["diagrams/layout.js (pure)"]
+  Browser["diagrams/browser.js"]
+  Page["diagrams/in-page.js"]
+  Deps["mermaid + playwright\n(npm workspace)"]
+
+  Command --> Fix & Source
+  Fix --> Source & Layout
+  Command --> Browser
+  Browser --> Page & Deps
+```
+
+## Motivation
+
+Mermaid has no setting for box title alignment and centres message text over its arrow, so it often lands on a lifeline. GitHub applies an init line's `themeCSS`, so the tool generates per-element offsets there instead of anyone maintaining them by hand.
+
+## How one diagram is laid out
+
+1. Message and box title lines wider than one lifeline gap are broken with `<br/>`. This keeps lifeline spacing at Mermaid's default, so positions do not depend on the viewer's font.
+2. The diagram is rendered and measured. Each message moves to the free stretch within its arrow (a self-message beside its lifeline); each box title starts in the first free stretch of its box, below the tab.
+3. It is rendered again and verified. Anything still crossed or overlapping is reported as unfixable.
+
+The tool owns its `themeCSS` block, `boxTextMargin` and an `%% aif-diagram v=… hash=…` comment, and keeps the author's other init settings; a diagram with problems gets no comment. `%% aif-diagram-allow: <reason>` skips a diagram.
+
+## Important Interfaces
+
+`runDiagrams()` takes the renderer as an injectable argument, and `fixDiagram()` takes a renderer object, so only `in-page.js` and `browser.js` need a browser.
+
+## Constraints
+
+- The Mermaid version must be the one GitHub renders (`version.json`); `openRenderer()` refuses another, and §5.07's daily check reports when GitHub moves.
+- `mermaid` and `playwright` are left out of a light install (`npm ci --workspaces=false`). Playwright ships no browser: the first run downloads headless Chromium, or `AIF_CHROMIUM_PATH` names one.
+- Diagram text is untrusted: it is rendered with Mermaid's `strict` security level and all page requests blocked.
+- Mermaid silently drops an init value containing `<` or `>`, so the generated CSS uses neither.

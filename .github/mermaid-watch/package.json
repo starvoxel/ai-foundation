@@ -1,8 +1,0 @@
-{
-  "name": "mermaid-watch",
-  "private": true,
-  "description": "Browser dependency of .github/scripts/mermaid-version.mjs, kept out of the shipped package",
-  "devDependencies": {
-    "playwright": "1.66.1"
-  }
-}

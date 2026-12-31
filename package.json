@@ -12,6 +12,7 @@
     "ai-git": "./bin/ai-git.js"
   },
   "workspaces": [
+    "lib/diagrams",
     "servers/gmail"
   ],
   "scripts": {

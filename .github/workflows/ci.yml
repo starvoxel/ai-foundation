@@ -81,7 +81,8 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        # Everything but the diagram packages, which only the Diagrams job needs.
+        run: npm ci --workspace=servers/gmail --include-workspace-root
 
       - name: Detect docs-only change
         id: changes
@@ -191,7 +192,8 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        # Everything but the diagram packages, which only the Diagrams job needs.
+        run: npm ci --workspace=servers/gmail --include-workspace-root
 
       - name: Test
         run: npm test
@@ -214,7 +216,8 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        # Everything but the diagram packages, which only the Diagrams job needs.
+        run: npm ci --workspace=servers/gmail --include-workspace-root
 
       - name: Test
         run: npm test
@@ -243,7 +246,35 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        # Everything but the diagram packages, which only the Diagrams job needs.
+        run: npm ci --workspace=servers/gmail --include-workspace-root
 
       - name: Test
         run: npm test
+
+  diagrams:
+    name: Diagrams
+    needs: validate
+    if: needs.validate.outputs.code_changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION_MIN }}
+          cache: npm
+
+      - name: Install dependencies and Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+
+      - name: Test
+        run: node --test tests/integration/diagrams.test.js
+        env:
+          AIF_DIAGRAMS_TEST: "1"

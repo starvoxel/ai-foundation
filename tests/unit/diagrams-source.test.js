@@ -1,0 +1,130 @@
+// ------------------------------
+// diagrams-source.test.js
+//
+// Author: Starvoxel AI Agent - 2026-12-31
+//
+// Copyright (c) StarVoxel. All rights reserved.
+// ------------------------------
+
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  allowReason,
+  compose,
+  findBlocks,
+  isSequence,
+  markerLine,
+  readInit,
+  stripOwned,
+  wordsOf,
+  wrapText,
+} from '../../lib/diagrams/source.js';
+
+const widths = (words) => new Map([[' ', 5], ...words.map((w) => [w, w.length * 10])]);
+
+describe('findBlocks and isSequence', () => {
+  it('finds indented and tilde fences and drops the indentation', () => {
+    const lines = [
+      '- x',
+      '  ```mermaid',
+      '  sequenceDiagram',
+      '  ```',
+      '~~~mermaid',
+      'graph TD',
+      '~~~',
+    ];
+    const blocks = findBlocks(lines);
+    assert.deepEqual(
+      blocks.map((b) => [b.start, b.indent, b.code]),
+      [
+        [2, '  ', 'sequenceDiagram'],
+        [5, '', 'graph TD'],
+      ],
+    );
+  });
+
+  it('ignores an unclosed fence and empty input', () => {
+    assert.deepEqual(findBlocks(['```mermaid', 'sequenceDiagram']), []);
+    assert.deepEqual(findBlocks([]), []);
+  });
+
+  it('recognises a sequence diagram past front matter, init and comments', () => {
+    const code = '---\ntitle: x\n---\n%%{init: {}}%%\n%% note\nsequenceDiagram\n  A->>B: x';
+    assert.equal(isSequence(code), true);
+    assert.equal(isSequence('graph TD\n  A-->B'), false);
+    assert.equal(isSequence(''), false);
+  });
+});
+
+describe('allowReason', () => {
+  it('returns the reason, an empty string without one, and null without the comment', () => {
+    assert.equal(allowReason('%% aif-diagram-allow: hand tuned'), 'hand tuned');
+    assert.equal(allowReason('%% aif-diagram-allow:'), '');
+    assert.equal(allowReason('sequenceDiagram'), null);
+  });
+});
+
+describe('init directive', () => {
+  it('reads single quoted JSON and rejects what it cannot read', () => {
+    assert.deepEqual(readInit("%%{init: {'theme':'dark'}}%%\nx").config, { theme: 'dark' });
+    assert.throws(() => readInit('%%{init: {theme: dark}}%%\nx'), /not valid JSON/);
+  });
+
+  it('keeps the author settings through compose and strip', () => {
+    const config = {
+      theme: 'dark',
+      themeCSS: '.note{fill:red}',
+      sequence: { mirrorActors: false },
+    };
+    const code = compose({
+      config,
+      body: 'sequenceDiagram\n  A->>B: x',
+      css: 'text{transform:translate(1px,0px)}',
+      hasBoxes: true,
+      marker: markerLine('12.4.1', config, 'x'),
+    });
+    assert.match(code, /^%%\{init: .*\}%%\n%% aif-diagram v=12\.4\.1 hash=[0-9a-f]{12}\n/);
+    assert.deepEqual(stripOwned(code), { config, body: 'sequenceDiagram\n  A->>B: x' });
+  });
+
+  it('adds no init line when there is nothing to set', () => {
+    const body = 'sequenceDiagram\n  A->>B: x';
+    assert.equal(compose({ config: {}, body, css: '', hasBoxes: false, marker: null }), body);
+  });
+});
+
+describe('wrapping', () => {
+  it('collects words from messages and box titles only', () => {
+    const body =
+      'participant A as Long Name\nalt one two\n  A->>B: three<br/>four\nNote over A: five';
+    assert.deepEqual(wordsOf(body), ['one', 'two', 'three', 'four']);
+  });
+
+  it('breaks long messages and titles, keeping author breaks and the wrap prefix', () => {
+    const body = '  loop aaaaaa bbbbbb cccccc\n  A-->>+B: wrap:dddddd eeeeee<br/>ffffff';
+    const wrapped = wrapText(body, widths(wordsOf(body)), 130);
+    assert.equal(
+      wrapped,
+      '  loop aaaaaa bbbbbb<br/>cccccc\n  A-->>+B: wrap:dddddd eeeeee<br/>ffffff',
+    );
+  });
+
+  it('leaves a single word wider than the limit, and is stable when run again', () => {
+    const body = 'A->>B: aaaaaaaaaaaaaaaaaaaa bb';
+    const once = wrapText(body, widths(wordsOf(body)), 100);
+    assert.equal(once, 'A->>B: aaaaaaaaaaaaaaaaaaaa<br/>bb');
+    assert.equal(wrapText(once, widths(wordsOf(once)), 100), once);
+  });
+});
+
+describe('the Mermaid version', () => {
+  it('installed by lib/diagrams is the one recorded for GitHub', () => {
+    const read = (name) =>
+      JSON.parse(readFileSync(new URL(`../../lib/diagrams/${name}`, import.meta.url), 'utf8'));
+    assert.equal(
+      read('package.json').dependencies.mermaid,
+      read('version.json').githubMermaidVersion,
+    );
+  });
+});

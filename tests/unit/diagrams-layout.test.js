@@ -1,0 +1,105 @@
+// ------------------------------
+// diagrams-layout.test.js
+//
+// Author: Starvoxel AI Agent - 2026-12-31
+//
+// Copyright (c) StarVoxel. All rights reserved.
+// ------------------------------
+
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  buildCss,
+  findProblems,
+  freeSpans,
+  placeMessage,
+  placeTitle,
+} from '../../lib/diagrams/layout.js';
+
+const line = (x) => ({ x0: x - 1, x1: x + 1, top: 0, bottom: 500 });
+const rect = (left, right, top = 100, bottom = 116) => ({ left, right, top, bottom });
+const geometry = (extra = {}) => ({
+  left: 0,
+  right: 500,
+  lines: [line(100), line(250), line(400)],
+  notes: [],
+  messages: [],
+  boxes: [],
+  ...extra,
+});
+const message = (x1, x2, left, right) => ({ x1, x2, texts: [{ nth: 3, ...rect(left, right) }] });
+
+describe('freeSpans', () => {
+  it('returns the stretches between the lines at that height', () => {
+    const spans = freeSpans([line(100), { ...line(200), top: 300 }], rect(0, 1), 50, 250);
+    assert.deepEqual(spans, [
+      { from: 50, to: 99 },
+      { from: 101, to: 250 },
+    ]);
+  });
+});
+
+describe('placeMessage', () => {
+  it('centres text that sat on a lifeline in the nearest gap of its arrow', () => {
+    assert.equal(placeMessage(geometry(), message(100, 400, 200, 300)), 175);
+  });
+
+  it('puts a message to itself right of its lifeline, or left when the right is too narrow', () => {
+    assert.equal(placeMessage(geometry(), message(250, 250, 220, 280)), 285);
+    assert.equal(placeMessage(geometry(), message(400, 400, 340, 460)), 335);
+  });
+
+  it('returns null when the text fits nowhere', () => {
+    assert.equal(placeMessage(geometry(), message(100, 250, 80, 270)), null);
+  });
+});
+
+describe('box titles', () => {
+  const title = { nth: 2, x: 250, head: true, ...rect(210, 290) };
+  const box = {
+    nth: 4,
+    left: 90,
+    right: 410,
+    tab: rect(90, 140, 70, 105),
+    label: null,
+    titles: [title],
+  };
+
+  it('starts just after the first line that leaves room', () => {
+    assert.equal(placeTitle(geometry(), box, [title]), 109);
+    assert.equal(placeTitle(geometry(), { ...box, right: 120 }, [title]), null);
+  });
+
+  it('writes a left anchored rule that moves the title below its tab, without > or <', () => {
+    const css = buildCss(geometry({ boxes: [box], messages: [message(100, 400, 200, 300)] }));
+    assert.match(css, /g:nth-of-type\(4\) text:nth-of-type\(2\).*text-anchor:start!important/);
+    assert.match(css, /text\.messageText:nth-of-type\(3\)\{transform:translate\(-75px,0px\)\}/);
+    assert.match(css, /translate\(-141px,11px\)/);
+    assert.doesNotMatch(css, /[<>]/);
+  });
+
+  it('writes nothing for an empty diagram', () => {
+    assert.equal(buildCss(geometry()), '');
+  });
+});
+
+describe('findProblems', () => {
+  it('reports text on a line, over a note and outside its box, and nothing when clean', () => {
+    assert.deepEqual(findProblems(geometry({ messages: [message(100, 250, 120, 230)] })), []);
+    const problems = findProblems(
+      geometry({ messages: [message(100, 400, 200, 300)], notes: [rect(290, 320)] }),
+    );
+    assert.deepEqual(problems, ['message 1 is crossed by a line', 'message 1 overlaps a note']);
+    const box = {
+      nth: 1,
+      left: 110,
+      right: 150,
+      tab: null,
+      label: null,
+      titles: [{ nth: 1, x: 0, head: true, ...rect(120, 200) }],
+    };
+    assert.deepEqual(findProblems(geometry({ boxes: [box] })), [
+      'box 1 title is wider than its box',
+    ]);
+  });
+});
