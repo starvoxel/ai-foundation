@@ -21,7 +21,7 @@ Make Mermaid sequence diagrams read well on GitHub, in AIF and in any project th
 
 **Command.** `aif diagrams fix <files>` and `aif diagrams check <files>`, with pure layout logic in `lib/diagrams/` and a thin browser layer. A skill script cannot hold it, because skill scripts have no dependencies (§5.06).
 
-**Dependencies.** `mermaid` (exactly GitHub's version) and `playwright` are ordinary dependencies of AIF. Playwright ships no browser, so the first run that needs one downloads headless Chromium itself; there is no setup step. The cost: `node_modules` grows by about 227 MB (from 103 MB), including for CI actions that never draw a diagram, and the browser adds about 280 MB where the tool runs. The recorded version moves from `.github/mermaid-watch/version.json` to `lib/diagrams/`; the watch reads it there and drops its own `package.json`. Dependabot ignores `mermaid`.
+**Dependencies.** `mermaid` (exactly GitHub's version) and `playwright` are dependencies of an npm workspace, `lib/diagrams/`, so a normal `npm install` includes them with no setup step. A light install, `npm ci --workspaces=false`, leaves them out: AIF's CI actions and this repository's CI jobs use it, except those that draw diagrams. Playwright ships no browser, so the first run that draws one downloads headless Chromium itself (about 280 MB); light installs never do. Full adds about 227 MB to `node_modules`. The recorded version moves from `.github/mermaid-watch/version.json` to `lib/diagrams/`; the watch reads it there and drops its own `package.json`. Dependabot ignores `mermaid`.
 
 **Layout,** per diagram:
 
@@ -42,8 +42,8 @@ Each is one PR, opened after the previous one merges.
 
 ### 1. Layout and `fix`
 
-- Does: the command, the dependencies and automatic browser download, all four layout steps.
-- Acceptance criteria: a fixture page covering the prototype's samples plus self-messages, skipped lifelines, long messages and activation bars passes step 4; running `fix` twice changes nothing; **you confirm the page on GitHub** (desktop light and dark, and a phone) before the PR is opened.
+- Does: the command, the workspace and automatic browser download, all four layout steps, and switching the other CI actions and jobs to the light install.
+- Acceptance criteria: a fixture page covering the prototype's samples plus self-messages, skipped lifelines, long messages and activation bars passes step 4; running `fix` twice changes nothing; a light install contains neither package, and every command other than drawing works with it, with `fix` saying how to get the full one; **you confirm the page on GitHub** (desktop light and dark, and a phone) before the PR is opened.
 - Verified by: unit tests on the pure logic with recorded geometry; an integration test that renders, in a CI job with a browser.
 
 ### 2. `check`
