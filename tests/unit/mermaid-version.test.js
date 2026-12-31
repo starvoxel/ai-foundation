@@ -94,6 +94,28 @@ test('NOTIFY is pinged in a new issue and by comment for a newer version', async
 
   const { title } = planIssue({ expected: '12.4.1', actual: '13.0.0' });
   const { writes } = await check('13.1.0', [{ number: 7, title }], notify);
-  assert.equal(writes[1].path, '/repos/o/r/issues/7/comments');
-  assert.match(writes[1].body.body, /^@org\/team /);
+  assert.equal(writes[0].path, '/repos/o/r/issues/7/comments');
+  assert.match(writes[0].body.body, /^@org\/team /);
+  assert.equal(writes[1].method, 'PATCH');
+});
+
+test('a failed ping leaves the title alone, so the next run retries it', async () => {
+  const { title } = planIssue({ expected: '12.4.1', actual: '13.0.0' });
+  const writes = [];
+  const api = async (method) => {
+    if (method === 'GET') return [{ number: 7, title }];
+    writes.push(method);
+    throw new Error('refused');
+  };
+  const io = { env: { ...env, NOTIFY: '@org/team' }, api, expected: '12.4.1', log: () => {} };
+  await assert.rejects(run({ ...io, readVersion: async () => '13.1.0' }), /refused/);
+  assert.deepEqual(writes, ['POST']);
+});
+
+test('a change with nobody to ping is warned about', async () => {
+  const lines = [];
+  const { api } = fakeApi();
+  const log = (line) => lines.push(line);
+  await run({ env, api, expected: '12.4.1', readVersion: async () => '13.0.0', log });
+  assert.ok(lines.some((line) => /Nobody was pinged/.test(line)));
 });

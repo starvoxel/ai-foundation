@@ -113,11 +113,15 @@ export async function run({
   if (plan.action === 'open') {
     await api('POST', issues, { title: plan.title, body: plan.body, labels: [LABEL] });
   } else if (plan.action === 'update') {
-    await api('PATCH', `${issues}/${plan.number}`, { title: plan.title, body: plan.body });
+    // Comment first: a new title marks the version as handled, so a failed ping must come before it.
     if (plan.comment)
       await api('POST', `${issues}/${plan.number}/comments`, { body: plan.comment });
+    await api('PATCH', `${issues}/${plan.number}`, { title: plan.title, body: plan.body });
   } else if (plan.action === 'close') {
     await api('PATCH', `${issues}/${plan.number}`, { state: 'closed' });
+  }
+  if (actual !== expected && !mentions.length) {
+    log('::warning::Nobody was pinged: set the repository variable MERMAID_VERSION_NOTIFY');
   }
   if (actual !== expected) log(`::warning::GitHub's Mermaid changed to ${actual}`);
   return plan.action;
