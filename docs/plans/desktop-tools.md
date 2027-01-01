@@ -75,16 +75,19 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
 
 ## Milestones
 
-### 1. Spike in a local Desktop session (done)
+### 1. Spike in a local Desktop session (not complete, needs the human, before approval)
 
-- Result: [`desktop-tools-spike.md`](../research/desktop-tools-spike.md)
-- The spike agents, hook and runbook are deleted, and `"agent": "engineer"` is restored in `.claude/settings.json`
-
-### 1b. Check that a hook can force a prompt (needs the human, before approval)
-
-- Does: in a local session in `auto` mode, a throwaway hook returns `permissionDecision: "ask"` for `read_terminal` and `move_to_cloud`
-- Acceptance criteria: both calls show a prompt, and denying it stops the call. Otherwise stop and revise the plan
-- Verified by: the result added to [`desktop-tools-spike.md`](../research/desktop-tools-spike.md); the hook is then deleted
+- Done: allowlist, wildcard, hook rejection from a subagent, `start_session` and `set_monitor` schemas ([`desktop-tools-spike.md`](../research/desktop-tools-spike.md))
+- Missing:
+  - A hook returning `permissionDecision: "ask"` for `read_terminal` and `move_to_cloud` forces a prompt in `auto` mode, and denying it stops the call
+  - Which calls prompt in default mode, and in `auto` mode for the calls not reported or run with the human away
+  - With a custom main agent: the hook fires, and `update_plan` is callable
+  - `read_terminal` on a running shell
+  - `dismiss_task` on a started session that is still running
+  - Descriptions of `read_app_message`, `read_widget_context` and `visualize`, with an example of a widget
+- Acceptance criteria: each missing item has a result. If the forced prompt fails, or the hook does not fire for a main agent, revise the plan
+- Verified by: the updated spike results
+- Cleanup: any new throwaway agent or hook is deleted
 
 ### 2. Groups and adapter
 
@@ -110,4 +113,4 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
 
 ## Open questions
 
-- None. Whether a hook can force a prompt is settled by milestone 1b.
+- None. Whether a hook can force a prompt is settled by milestone 1.
