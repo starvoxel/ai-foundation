@@ -3,7 +3,7 @@ name: Mermaid version
 # GitHub does not announce Mermaid upgrades, and generated diagram offsets depend
 # on the version. Once a day this reads the version github.com renders with and
 # keeps one `mermaid-version` issue open while it differs from
-# .github/mermaid-watch/version.json. The run fails if the version cannot be read.
+# lib/diagrams/version.json. The run fails if the version cannot be read.
 #
 # To ping people when that issue opens or the version moves again, set the
 # repository variable MERMAID_VERSION_NOTIFY to `@org/team` or `@user` names,
@@ -35,9 +35,8 @@ jobs:
 
       # No token here, so no dependency code sees it.
       - name: Install the browser
-        working-directory: .github/mermaid-watch
         run: |
-          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --omit=dev --workspace=lib/diagrams --include-workspace-root --ignore-scripts --no-audit --no-fund
           npx playwright install --with-deps chromium
 
       - name: Check the version

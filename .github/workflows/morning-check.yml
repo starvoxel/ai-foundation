@@ -67,7 +67,7 @@ jobs:
 
       - name: Install dependencies
         if: steps.guard.outputs.run == 'true'
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: npm ci --workspace=servers/gmail --include-workspace-root --ignore-scripts --no-audit --no-fund
 
       # Fetched after `npm ci` and right before the run step, so no dependency
       # code sees the token: the action exports it to the steps that follow, and

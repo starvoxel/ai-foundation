@@ -49,9 +49,9 @@ export function planIssue({ expected, actual, issue, runUrl, mentions = [] }) {
   const title = `GitHub now renders Mermaid ${actual} (recorded: ${expected})`;
   if (issue?.title === title) return { action: 'none' };
   const body = [
-    `GitHub renders Mermaid **${actual}**; \`.github/mermaid-watch/version.json\` records **${expected}**.`,
+    `GitHub renders Mermaid **${actual}**; \`lib/diagrams/version.json\` records **${expected}**.`,
     '',
-    'Anything calibrated against the recorded version, such as generated `themeCSS` offsets, may now draw wrongly. Check it against the new version, then update `version.json`.',
+    'Anything calibrated against the recorded version, such as generated `themeCSS` offsets, may now draw wrongly. Check it against the new version, then update `version.json` and the `mermaid` version in `lib/diagrams/package.json`.',
     ...(runUrl ? ['', `Found by ${runUrl}`] : []),
     ...(mentions.length ? ['', `cc ${mentions.join(' ')}`] : []),
   ].join('\n');

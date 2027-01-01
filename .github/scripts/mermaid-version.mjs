@@ -16,7 +16,8 @@
  * fails the run, so a change in how GitHub embeds diagrams never passes quietly.
  *
  * Input (environment): GITHUB_TOKEN, GITHUB_REPOSITORY (`owner/repo`), PROBE_URL,
- * and optionally RUN_URL and NOTIFY (who to ping, see `parseMentions`). Playwright comes from .github/mermaid-watch.
+ * and optionally RUN_URL and NOTIFY (who to ping, see `parseMentions`). Playwright and the recorded
+ * version come from the lib/diagrams workspace.
  */
 
 import { readFileSync } from 'node:fs';
@@ -25,7 +26,7 @@ import { pathToFileURL } from 'node:url';
 import { LABEL, parseMentions, parseVersion, planIssue } from './mermaid-version-logic.mjs';
 
 const API = 'https://api.github.com';
-const WATCH = new URL('../mermaid-watch/', import.meta.url);
+const RECORDED = new URL('../../lib/diagrams/version.json', import.meta.url);
 
 /**
  * Load the page and wait for the diagram, which GitHub draws in an iframe.
@@ -33,7 +34,7 @@ const WATCH = new URL('../mermaid-watch/', import.meta.url);
  * @returns {Promise<string | undefined>}
  */
 async function readRenderedVersion(url) {
-  const { chromium } = createRequire(new URL('package.json', WATCH))('playwright');
+  const { chromium } = createRequire(import.meta.url)('playwright');
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
@@ -88,7 +89,7 @@ export async function run({
   env,
   api,
   readVersion = readRenderedVersion,
-  expected = JSON.parse(readFileSync(new URL('version.json', WATCH), 'utf8')).githubMermaidVersion,
+  expected = JSON.parse(readFileSync(RECORDED, 'utf8')).githubMermaidVersion,
   log = console.log,
 }) {
   const actual = await readVersion(env.PROBE_URL);

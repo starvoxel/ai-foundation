@@ -84,6 +84,7 @@ aif init --interactive
 # Config field resolution
 aif config paths.research          # resolve a .aiconfig.json field, falling back to its default
 aif config paths.research --abs    # print an absolute path (for paths.* keys)
+aif diagrams fix docs/design.md    # lay out its sequence diagrams for GitHub (see docs/architecture/05_09_diagram_layout.md)
 ```
 
 ### Harness Support

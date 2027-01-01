@@ -12,9 +12,12 @@
 # compromised release is usually caught first. Security updates ignore it.
 version: 2
 updates:
-  # Covers the npm workspaces (servers/gmail) too: they share the root lockfile.
+  # Covers the npm workspaces too: they share the root lockfile.
   - package-ecosystem: npm
     directory: /
+    # mermaid must stay at the version GitHub renders; the Mermaid version check reports a change.
+    ignore:
+      - dependency-name: mermaid
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
@@ -30,13 +33,18 @@ updates:
         update-types:
           - minor
 
-  # Playwright for the Mermaid version check; not part of the shipped package.
+  # Without this entry, a security alert on a workspace's package.json starts a job in that folder, which
+  # cannot see the root lockfile and opens a PR that `npm ci` refuses (dependabot/dependabot-core#6346).
+  # List every workspace: tests/validation/dependabot-workspaces.test.js checks it.
   - package-ecosystem: npm
-    directory: /.github/mermaid-watch
+    directories:
+      - /lib/diagrams
+      - /servers/gmail
     schedule:
       interval: weekly
-    cooldown:
-      default-days: 7
+    open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: "*"
 
   - package-ecosystem: github-actions
     # The workflows, plus the composite actions that pin third-party actions of their own.
