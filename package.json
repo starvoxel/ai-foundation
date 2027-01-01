@@ -1,6 +1,6 @@
 {
   "name": "ai-foundation",
-  "version": "0.12.2",
+  "version": "0.13.0",
   "private": true,
   "description": "Portable, harness-agnostic framework for AI-assisted software development",
   "type": "module",
@@ -12,6 +12,7 @@
     "ai-git": "./bin/ai-git.js"
   },
   "workspaces": [
+    "lib/diagrams",
     "servers/gmail"
   ],
   "scripts": {

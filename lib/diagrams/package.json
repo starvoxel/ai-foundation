@@ -1,0 +1,14 @@
+{
+  "name": "aif-diagrams",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser dependencies of `aif diagrams`, left out of a light install",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "dependencies": {
+    "mermaid": "12.4.1",
+    "playwright": "1.66.1"
+  }
+}

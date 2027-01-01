@@ -121,6 +121,7 @@ Commands:
   index       Generate an architecture index for a project
   init        Scaffold a new project directory
   config      Resolve a .aiconfig.json field, falling back to its default
+  diagrams    Lay out the Mermaid sequence diagrams in markdown files (diagrams fix <files>)
 
 Options:
   -B, --bundle <name>   Bundle to install/uninstall (comma-separated for multiple, install only)
@@ -169,6 +170,7 @@ Examples:
   aif init --cloud-steps
   aif config paths.research
   aif config paths.research --abs
+  aif diagrams fix docs/architecture/06_runtime.md
 `.trim();
 
 function printHelp() {
@@ -189,6 +191,7 @@ import { runValidate } from '../lib/commands/validate.js';
 import { runIndex } from '../lib/commands/index.js';
 import { runInit } from '../lib/commands/init.js';
 import { runConfig } from '../lib/commands/config.js';
+import { runDiagrams } from '../lib/commands/diagrams.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -228,6 +231,8 @@ export async function run(parsed) {
       return runInit(parsed, process.cwd());
     case 'config':
       return runConfig(parsed, process.cwd());
+    case 'diagrams':
+      return runDiagrams(parsed, process.cwd());
     default:
       return 1;
   }
