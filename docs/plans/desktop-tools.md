@@ -113,8 +113,11 @@ These cover every agent in the scope, the human's plain sessions included.
 - Method: each call's behavior comes from a live test or online research (through the researcher agent), and the finding says which. Destructive calls run only against throwaway sessions, tasks, worktrees and settings; one that cannot be run safely is researched and marked untested
 - Done so far: allowlist, wildcard, hook rejection from a subagent, `start_session` and `set_monitor` schemas ([`desktop-tools-spike.md`](../research/desktop-tools-spike.md))
 - Every group: one record per call with what it does, its parameters, whether it prompts in `auto` and default mode, and whether a main agent and a subagent can call it
-- Every prompted call, tested one by one, not by sample: the prompt appears in `auto` mode and denying it stops the call. This covers the hook-prompted calls (`read_terminal` and each "(prompted)" row in "Granted"), each `ask` rule in "Settings rules", and the `deny` rule
-- Every guard restriction: the restricted form is allowed, the rest is rejected, and the broader group lifts it (`start_session`, `set_monitor`); the command block applies to `run_in_terminal`
+- Use cases, validated with throwaway hooks and settings rules (the real ones come in milestone 3):
+  - A hook `ask` and a settings `ask` rule each prompt in `auto` mode, and denying stops the call
+  - A settings `deny` rule blocks the call
+  - A hook can tell each restricted form from the full one (`start_session`, `set_monitor`, the command in `run_in_terminal`) and reject it
+  - For each prompted or ruled call: its parameters and behavior support the planned control
 - Also still open:
   - With a custom main agent: the hook fires, and `update_plan` is callable
   - `dismiss_task` on a started session that is still running
@@ -122,7 +125,7 @@ These cover every agent in the scope, the human's plain sessions included.
   - An example of a widget (`visualize`, `read_app_message`, `read_widget_context`)
   - Whether `update_scheduled_task` and `set_session_permission_mode` allow a restricted form
 - Output: the findings are merged into [`desktop-mcp-tools.md`](../research/desktop-mcp-tools.md), replacing what they supersede, including the spike results file
-- Acceptance criteria: every call in every group has a record, and every prompted call a test result or a stated reason it is untested. If a prompt fails, or the hook does not fire for a main agent, revise the plan
+- Acceptance criteria: every call in every group has a record, and every use case a result. If a mechanism fails, or the hook does not fire for a main agent, revise the plan
 - Verified by: the updated research brief, and a check that it lists every tool in the plan's group tables
 - Cleanup: any throwaway agent, hook, rule, session or task is deleted
 
@@ -142,7 +145,8 @@ These cover every agent in the scope, the human's plain sessions included.
   - leaves `start_session` unrestricted for an agent holding `session_start_desktop`
   - exits 2 on any internal error
 - Acceptance criteria: resolved tool sets match the "Granted" table; the guard rejects `user_asked`, `offer`, any other parameter, `auto_archive_on_close`, bad JSON and missing `tool_input`, printing why; it allows a proposal and a `set_monitor` call without that parameter, and asks for `read_terminal` and the prompted tools
-- Verified by: tool-set tests, guard unit tests (including each broader group and a blocked `run_in_terminal` command), and, in the human's local session with `engineer` as the main agent: one rejected `start_session` call, one rejected `set_monitor` call, one proposal that shows a card, one `read_terminal` prompt, and one `update_plan` try (if unavailable, remove its grant)
+- Every implemented control is tested one by one in the local session, not by sample: each hook-prompted call, each `ask` rule, the `deny` rule and each guard restriction. Destructive calls are denied at the prompt or run only against throwaway targets
+- Verified by: tool-set tests, guard unit tests (including each broader group and a blocked `run_in_terminal` command), the per-control results recorded in the research brief, and, in the human's local session with `engineer` as the main agent: one rejected `start_session` call, one rejected `set_monitor` call, one proposal that shows a card, one `read_terminal` prompt, and one `update_plan` try (if unavailable, remove its grant)
 - Settings rules: installing `engineer` adds the "Settings rules" table to the scope's settings file, keeping existing entries; uninstall removes them. The installer cannot do this today
 - Add the multi-session messaging guidance to `skill/subagent-prompting`
 - If the guard does not fire for the main agent, stop and revise the plan: `start_session`, `set_monitor`, `terminal_read` and the prompted groups are not granted without it
