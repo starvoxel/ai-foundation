@@ -17,6 +17,8 @@ Add every Desktop built-in tool observed in [`docs/research/desktop-mcp-tools.md
 
 ## Approach
 
+Behavior cited as observed comes from the [spike results](desktop-tools-spike/results.md): one local Windows session in `auto` mode, probing through subagents.
+
 Groups are named for a capability and reuse an existing group where it matches. Tiers are from [`tool-tiers-and-harness-parity.md`](../research/tool-tiers-and-harness-parity.md), extended here to Desktop.
 
 ### Granted
@@ -53,19 +55,24 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
 
 ### Rules for `engineer` (in its prompt)
 
-- `start_session`: propose only, and never set a permission mode
-- `set_monitor`: only on a PR the session opened or the human named, and never pass `auto_archive_on_close`, so the human's Desktop setting decides
-- `move_to_cloud`: only when the human asks; commit and push with `ai-git` first, then skip its own push
+- `start_session`: propose only (`initiation: "own_initiative"`, no `proposal_id`), and never set a permission mode. The human starts it from the card
+- `set_monitor`: only on a PR the session opened or the human named, pass `address_comments` equal to `auto_fix`, and never pass `auto_archive_on_close`, so the human's Desktop setting decides
+- `move_to_cloud`: only when the human asks; commit and push with `ai-git` first, then pass `skip_push: true`. If `auto` mode blocks the call, report it and wait for the human's explicit permission
 - `run_in_terminal` stays ungranted because the `git`/`gh` block only covers `Bash`
+
+### Availability
+
+- Local sessions have no `spawn_task`; proposals go through `start_session`. Cloud sessions do have it, so `task_proposal` keeps both tools
+- `dismiss_task` withdraws only a proposal the human has not started
+- Agents need no `ToolSearch` for these tools
+- A subagent cannot call `update_plan`. Whether `engineer` as the main agent can is checked in milestone 3
 
 ## Milestones
 
-### 1. Spike in a local Desktop session (needs the human, before approval)
+### 1. Spike in a local Desktop session (done)
 
-- Does: the human runs [`desktop-tools-spike/runbook.md`](desktop-tools-spike/runbook.md); the plan is then revised from its results
-- Acceptance criteria: results record whether an allowlisted agent can call the tools (with or without `ToolSearch`), whether a wildcard works, whether a hook can reject an MCP call, which calls prompt for approval, and the `start_session` and `set_monitor` schemas
-- Verified by: the committed `results.md`
-- Cleanup: the `spike-desktop-*` agents and the spike folder are deleted, and `"agent": "engineer"` is restored in `.claude/settings.json`, before the first PR
+- Result: [`desktop-tools-spike/results.md`](desktop-tools-spike/results.md)
+- Cleanup still due before the first PR: delete the `spike-desktop-*` agents and the spike folder (keeping `results.md` as `docs/research/desktop-tools-spike.md` and updating the links here), and restore `"agent": "engineer"` in `.claude/settings.json`
 
 ### 2. Groups and adapter
 
@@ -75,9 +82,9 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
 
 ### 3. Grants and guard
 
-- Does: update the three agents and their versions, add the engineer rules, and add a `PreToolUse` hook that rejects a `start_session` call that starts work or sets a permission mode, and a `set_monitor` call that passes `auto_archive_on_close`
-- Acceptance criteria: resolved tool sets match the "Granted" table; the hook rejects all three cases, and allows a proposal and a `set_monitor` call without that parameter
-- Verified by: tool-set tests, hook unit tests, and, in the human's local session, one proposal and one `set_monitor` call that leaves the Desktop auto-archive setting unchanged
+- Does: update the three agents and their versions, add the engineer rules, and have the Claude adapter install a `PreToolUse` guard, beside the Bash command block, on any agent granted these tools. It allows `start_session` only with `initiation: "own_initiative"`, no `proposal_id` and no `permission_mode`, and rejects `set_monitor` with `auto_archive_on_close`
+- Acceptance criteria: resolved tool sets match the "Granted" table; the hook rejects `user_asked`, `offer`, `proposal_id`, `permission_mode` and `auto_archive_on_close`, and allows a proposal and a `set_monitor` call without that parameter
+- Verified by: tool-set tests, hook unit tests, and, in the human's local session with `engineer` as the main agent: the hook rejects a `set_monitor` call with that parameter, one proposal shows a card, and `update_plan` is tried (if unavailable, remove its grant)
 
 ## Requirements
 
@@ -86,5 +93,4 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
 
 ## Open questions
 
-- The Claude adapter ignores `approved_tools`, so this change cannot force an approval prompt for `read_terminal` or `move_to_cloud`. Is Desktop's own prompting enough, as milestone 1 finds it? (human)
-- If `start_session` parameters cannot separate proposing from starting, should `engineer` still hold it? (human, after milestone 1)
+- The Claude adapter ignores `approved_tools`, so this change cannot force an approval prompt. No call prompted in `auto` mode; Desktop's tool descriptions say `bind_pr`, `unbind_pr`, `set_monitor` and `move_to_cloud` prompt in default mode and say nothing for `read_terminal`. Is that enough? (human)
