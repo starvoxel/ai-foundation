@@ -60,11 +60,12 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
 
 ## Milestones
 
-### 1. Probe a local Desktop session (needs the human)
+### 1. Spike in a local Desktop session (needs the human, before approval)
 
-- Does: the human runs a throwaway project agent whose `tools` list names `mcp__ccd_view__show_pane`, `mcp__ccd_session__start_session`, `mcp__ccd_pr__set_monitor` and `mcp__ccd_session_mgmt__get_session`
-- Acceptance criteria: recorded in the research brief: whether the agent can call them, whether it needs `ToolSearch`, which calls prompt for approval, and the descriptions and parameter schemas of `start_session` and `set_monitor`
-- Verified by: the human's pasted result
+- Does: the human runs [`desktop-tools-spike/runbook.md`](desktop-tools-spike/runbook.md); the plan is then revised from its results
+- Acceptance criteria: results record whether an allowlisted agent can call the tools (with or without `ToolSearch`), whether a wildcard works, whether a hook can reject an MCP call, which calls prompt for approval, and the `start_session` and `set_monitor` schemas
+- Verified by: the committed `results.md`
+- Cleanup: the `spike-desktop-*` agents and the spike folder are deleted before the first PR
 
 ### 2. Groups and adapter
 
