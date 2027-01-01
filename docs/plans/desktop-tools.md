@@ -17,7 +17,7 @@ Add every Desktop built-in tool observed in [`docs/research/desktop-mcp-tools.md
 
 ## Approach
 
-Behavior cited as observed comes from the [spike results](desktop-tools-spike/results.md): one local Windows session in `auto` mode, probing through subagents.
+Behavior cited as observed comes from the [spike results](../research/desktop-tools-spike.md): one local Windows session in `auto` mode, probing through subagents.
 
 Groups are named for a capability and reuse an existing group where it matches. Tiers are from [`tool-tiers-and-harness-parity.md`](../research/tool-tiers-and-harness-parity.md), extended here to Desktop.
 
@@ -71,8 +71,8 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
 
 ### 1. Spike in a local Desktop session (done)
 
-- Result: [`desktop-tools-spike/results.md`](desktop-tools-spike/results.md)
-- Cleanup still due before the first PR: delete the `spike-desktop-*` agents and the spike folder (keeping `results.md` as `docs/research/desktop-tools-spike.md` and updating the links here), and restore `"agent": "engineer"` in `.claude/settings.json`
+- Result: [`desktop-tools-spike.md`](../research/desktop-tools-spike.md)
+- The spike agents, hook and runbook are deleted, and `"agent": "engineer"` is restored in `.claude/settings.json`
 
 ### 2. Groups and adapter
 
