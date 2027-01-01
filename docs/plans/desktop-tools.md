@@ -107,7 +107,7 @@ These cover every agent in the scope, the human's plain sessions included.
 
 ## Milestones
 
-### 1. Understand and test every tool (not complete, needs the human, before approval)
+### 1. Understand and test every tool (not complete, needs the human, before implementation)
 
 - Scope: every call in every group in this plan, `_desktop` and `_cloud`, granted or not
 - Method: each call's behavior comes from a live test or online research (through the researcher agent), and the finding says which. Destructive calls run only against throwaway sessions, tasks, worktrees and settings; one that cannot be run safely is researched and marked untested
