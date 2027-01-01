@@ -54,7 +54,7 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
 ### Rules for `engineer` (in its prompt)
 
 - `start_session`: propose only, and never set a permission mode
-- `set_monitor`: only on a PR the session opened or the human named, and never set auto-archive
+- `set_monitor`: only on a PR the session opened or the human named, and never pass `auto_archive_on_close`, so the human's Desktop setting decides
 - `move_to_cloud`: only when the human asks; commit and push with `ai-git` first, then skip its own push
 - `run_in_terminal` stays ungranted because the `git`/`gh` block only covers `Bash`
 
@@ -74,9 +74,9 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
 
 ### 3. Grants and guard
 
-- Does: update the three agents and their versions, add the engineer rules, and add a `PreToolUse` hook that rejects a `start_session` call that starts work or sets a permission mode
-- Acceptance criteria: resolved tool sets match the "Granted" table; the hook rejects both cases and allows a proposal
-- Verified by: tool-set tests, hook unit tests, and one proposal in the human's local session
+- Does: update the three agents and their versions, add the engineer rules, and add a `PreToolUse` hook that rejects a `start_session` call that starts work or sets a permission mode, and a `set_monitor` call that passes `auto_archive_on_close`
+- Acceptance criteria: resolved tool sets match the "Granted" table; the hook rejects all three cases, and allows a proposal and a `set_monitor` call without that parameter
+- Verified by: tool-set tests, hook unit tests, and, in the human's local session, one proposal and one `set_monitor` call that leaves the Desktop auto-archive setting unchanged
 
 ## Requirements
 
