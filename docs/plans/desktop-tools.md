@@ -24,7 +24,7 @@ Groups are named for a capability and reuse an existing group where it matches. 
 | Group               | Tier   | Desktop tools added                                                                            | Held by                        |
 | ------------------- | ------ | ---------------------------------------------------------------------------------------------- | ------------------------------ |
 | `session_info`      | T0     | `ccd_session_mgmt` `get_session`                                                               | engineer, reviewer, researcher |
-| `pr_follow_through` | T0, T1 | `ccd_pr` `get_status`, `bind_pr`                                                               | engineer                       |
+| `pr_follow_through` | T0, T1 | `ccd_pr` `get_status`, `bind_pr`, `unbind_pr`, `set_monitor`                                   | engineer                       |
 | `task_proposal`     | T1     | `spawn_task`, `dismiss_task`                                                                   | engineer                       |
 | `plan_display`      | T1     | `ccd_turn` `update_plan`                                                                       | engineer                       |
 | `file_view`         | T1     | `ccd_view` `show_pane`, `close_pane`, `get_layout`; `ccd_host` `open_in_editor`, `reveal_path` | engineer                       |
@@ -46,7 +46,7 @@ Groups are named for a capability and reuse an existing group where it matches. 
 | `browser`         | T4, web | `Claude_Browser`, `claude-in-chrome` (all)                                                                                           |
 | `computer_use`    | T4, web | `computer-use` (all)                                                                                                                 |
 | `routines`        | T5      | `scheduled-tasks` (all)                                                                                                              |
-| `pr_automation`   | T5      | `set_auto_merge`, `set_monitor`, `unbind_pr`                                                                                         |
+| `pr_automation`   | T5      | `set_auto_merge`                                                                                                                     |
 | `session_cleanup` | T5      | delete, archive, unarchive, clear, detach; `clean_up_worktrees`, `discard_kept_worktree`, `request_keep_awake`, `set_remote_control` |
 
 The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `browser` and `computer_use`, so only the researcher could ever hold them.
@@ -54,6 +54,7 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
 ### Rules for `engineer` (in its prompt)
 
 - `start_session`: propose only, and never set a permission mode
+- `set_monitor`: only on a PR the session opened or the human named, and never set auto-archive
 - `move_to_cloud`: only when the human asks; commit and push with `ai-git` first, then skip its own push
 - `run_in_terminal` stays ungranted because the `git`/`gh` block only covers `Bash`
 
@@ -61,8 +62,8 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
 
 ### 1. Probe a local Desktop session (needs the human)
 
-- Does: the human runs a throwaway project agent whose `tools` list names `mcp__ccd_view__show_pane`, `mcp__ccd_session__start_session` and `mcp__ccd_session_mgmt__get_session`
-- Acceptance criteria: recorded in the research brief: whether the agent can call them, whether it needs `ToolSearch`, which calls prompt for approval, and `start_session`'s parameter schema
+- Does: the human runs a throwaway project agent whose `tools` list names `mcp__ccd_view__show_pane`, `mcp__ccd_session__start_session`, `mcp__ccd_pr__set_monitor` and `mcp__ccd_session_mgmt__get_session`
+- Acceptance criteria: recorded in the research brief: whether the agent can call them, whether it needs `ToolSearch`, which calls prompt for approval, and the descriptions and parameter schemas of `start_session` and `set_monitor`
 - Verified by: the human's pasted result
 
 ### 2. Groups and adapter
