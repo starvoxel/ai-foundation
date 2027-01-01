@@ -65,7 +65,7 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
 - Does: the human runs [`desktop-tools-spike/runbook.md`](desktop-tools-spike/runbook.md); the plan is then revised from its results
 - Acceptance criteria: results record whether an allowlisted agent can call the tools (with or without `ToolSearch`), whether a wildcard works, whether a hook can reject an MCP call, which calls prompt for approval, and the `start_session` and `set_monitor` schemas
 - Verified by: the committed `results.md`
-- Cleanup: the `spike-desktop-*` agents and the spike folder are deleted before the first PR
+- Cleanup: the `spike-desktop-*` agents and the spike folder are deleted, and `"agent": "engineer"` is restored in `.claude/settings.json`, before the first PR
 
 ### 2. Groups and adapter
 
