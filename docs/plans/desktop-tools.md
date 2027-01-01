@@ -25,6 +25,8 @@ A tool is granted to `engineer` unless it deletes or stops work, widens access, 
 
 One base name per capability. Where cloud (`claude-code-remote`) and Desktop tools both serve it, the group is split into `_desktop` and `_cloud`, so each is granted separately. `session_info` and `pr_follow_through` stay single groups, already granted on both sides. The existing `session_control` and `routines` groups are replaced by the split ones, and `repo_scope` is split; no agent here holds them, but an outside agent definition naming one would need updating.
 
+A group may grant a tool in a restricted form, enforced by the guard, while a broader group grants it in full. An agent holding both gets the broader one. Agent definitions choose the group; bundles cannot override it. `task_proposal` (propose only) and `session_start_desktop` are such a pair.
+
 ### Granted
 
 | Group                       | Tier   | Desktop tools added                                                                                                                                                                                   | Held by                        |
@@ -58,6 +60,7 @@ One base name per capability. Where cloud (`claude-code-remote`) and Desktop too
 | `pr_automation`           | T5      | `set_auto_merge`                                                                                                                   |
 | `session_cleanup`         | T5      | delete, clear, detach; `clean_up_worktrees`, `discard_kept_worktree`; `ccd_sidebar` `delete_group`, `delete_section`               |
 | `session_follow_up_cloud` | T0, T3  | cloud `list_sessions`, `list_events`, `get_event`, `send_message`                                                                  |
+| `session_start_desktop`   | T3      | `start_session`, unrestricted (prompted if ever granted)                                                                           |
 | `session_start`           | T3      | cloud `create_session` (starts at once; it cannot only propose)                                                                    |
 | `session_settings_cloud`  | T3      | cloud `set_session_title`, `set_session_tags`                                                                                      |
 | `session_retire_cloud`    | T5      | cloud `interrupt_session`                                                                                                          |
@@ -116,6 +119,7 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
   - allows `start_session` only with `initiation: "own_initiative"` and no parameters beyond `title`, `prompt`, `background`, `name` and `use_worktree: true`
   - rejects `set_monitor` with `auto_archive_on_close`
   - answers `ask` for `read_terminal` and for every prompted tool except `run_in_terminal`
+  - leaves `start_session` unrestricted for an agent holding `session_start_desktop`
   - exits 2 on any internal error
 - Acceptance criteria: resolved tool sets match the "Granted" table; the guard rejects `user_asked`, `offer`, any other parameter, `auto_archive_on_close`, bad JSON and missing `tool_input`, printing why; it allows a proposal and a `set_monitor` call without that parameter, and asks for `read_terminal` and the prompted tools
 - Verified by: tool-set tests, guard unit tests, and, in the human's local session with `engineer` as the main agent: one rejected `start_session` call, one rejected `set_monitor` call, one proposal that shows a card, one `read_terminal` prompt, and one `update_plan` try (if unavailable, remove its grant)
