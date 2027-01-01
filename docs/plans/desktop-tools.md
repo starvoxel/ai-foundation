@@ -64,7 +64,7 @@ A group may grant a tool in a restricted form, enforced by the guard, while a br
 | `session_cleanup`         | T5      | delete, clear, detach; `discard_kept_worktree`; `ccd_sidebar` `delete_group`, `delete_section`    |
 | `session_follow_up_cloud` | T0, T3  | cloud `list_sessions`, `list_events`, `get_event`, `send_message`                                 |
 | `session_start_desktop`   | T3      | `start_session`, unrestricted (prompted if ever granted)                                          |
-| `session_start`           | T3      | cloud `create_session` (starts at once; it cannot only propose)                                   |
+| `session_start_cloud`     | T3      | cloud `create_session` (starts at once; it cannot only propose)                                   |
 | `session_settings_cloud`  | T3      | cloud `set_session_title`, `set_session_tags`                                                     |
 | `session_retire_cloud`    | T5      | cloud `interrupt_session`                                                                         |
 | `repo_scope_cloud`        | T4      | cloud `add_repo`, `register_repo_root`                                                            |
