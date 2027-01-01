@@ -4,6 +4,17 @@ Fetched 2027-01-01. **Question:** which MCP servers and tools does Desktop give 
 
 **Evidence:** [O] official docs. [L] unofficial, undated [leaked prompt](https://github.com/asgeirtj/system_prompts_leaks/blob/main/Anthropic/claude-code/claude-code-desktop-fable-5.2.md), read through a summarising fetcher. [I] user-filed GitHub issue. Server names are official where marked [O]; **tool names are mostly [L] and UNVERIFIED** against a live session. Purposes are in parentheses where the name is not self-explanatory.
 
+## Live observation
+
+A tool dump the repo owner pasted from one of their sessions (2027-01-01). It also had `claude-code-remote` tools, so it was likely a cloud session viewed in Desktop, not a local one (inference). The only Desktop tools it listed:
+
+- `ccd_session`: `spawn_task`, `dismiss_task`, `start_session` (so `spawn_task` and `start_session` can coexist, unlike the report below)
+- `ccd_session_mgmt`: `list_sessions` (only sessions started from it), `get_session` (itself or one it started), `detach_session`
+- `ccd_view`: `show_pane`
+- `ccd_window`: `open_session_in`
+
+A local session is still unobserved.
+
 ## Allowlists and naming
 
 - Names are `mcp__<server>__<tool>`. In `tools`, `mcp__<server>__*` grants a whole server; `disallowedTools` also takes `mcp__<server>` and `mcp__*` ([O](https://code.claude.com/docs/en/sub-agents)). [#53865](https://github.com/anthropics/claude-code/issues/53865) [I] reports wildcards failing in `tools`; current behaviour untested.
