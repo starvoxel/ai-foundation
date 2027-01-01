@@ -107,22 +107,24 @@ These cover every agent in the scope, the human's plain sessions included.
 
 ## Milestones
 
-### 1. Spike in a local Desktop session (not complete, needs the human, before approval)
+### 1. Understand and test every tool (not complete, needs the human, before approval)
 
-- Done: allowlist, wildcard, hook rejection from a subagent, `start_session` and `set_monitor` schemas ([`desktop-tools-spike.md`](../research/desktop-tools-spike.md))
-- Missing:
-  - A hook returning `permissionDecision: "ask"` forces a prompt in `auto` mode (try `read_terminal`), and denying it stops the call
-  - A `permissions.ask` rule for `run_in_terminal` and `move_to_cloud` prompts in `auto` mode, and denying it stops the call
-  - The parameters of `run_in_terminal` (the command block needs them), `update_scheduled_task` and `set_session_permission_mode` (to judge whether a restricted form is possible)
-  - Which calls prompt in default mode, and in `auto` mode for the calls not reported or run with the human away
+- Scope: every call in every group in this plan, `_desktop` and `_cloud`, granted or not
+- Method: each call's behavior comes from a live test or online research (through the researcher agent), and the finding says which. Destructive calls run only against throwaway sessions, tasks, worktrees and settings; one that cannot be run safely is researched and marked untested
+- Done so far: allowlist, wildcard, hook rejection from a subagent, `start_session` and `set_monitor` schemas ([`desktop-tools-spike.md`](../research/desktop-tools-spike.md))
+- Every group: one record per call with what it does, its parameters, whether it prompts in `auto` and default mode, and whether a main agent and a subagent can call it
+- Every prompted call, tested one by one, not by sample: the prompt appears in `auto` mode and denying it stops the call. This covers the hook-prompted calls (`read_terminal` and each "(prompted)" row in "Granted"), each `ask` rule in "Settings rules", and the `deny` rule
+- Every guard restriction: the restricted form is allowed, the rest is rejected, and the broader group lifts it (`start_session`, `set_monitor`); the command block applies to `run_in_terminal`
+- Also still open:
   - With a custom main agent: the hook fires, and `update_plan` is callable
-  - `read_terminal` on a running shell
   - `dismiss_task` on a started session that is still running
-  - The description of `hand_off_to_session`; if it does more than pass a message, revisit leaving it unprompted
-  - Descriptions of `read_app_message`, `read_widget_context` and `visualize`, with an example of a widget
-- Acceptance criteria: each missing item has a result. If either prompt fails, or the hook does not fire for a main agent, revise the plan
-- Verified by: the updated spike results
-- Cleanup: any new throwaway agent or hook is deleted
+  - `hand_off_to_session`: if it does more than pass a message, revisit leaving it unprompted
+  - An example of a widget (`visualize`, `read_app_message`, `read_widget_context`)
+  - Whether `update_scheduled_task` and `set_session_permission_mode` allow a restricted form
+- Output: the findings are merged into [`desktop-mcp-tools.md`](../research/desktop-mcp-tools.md), replacing what they supersede, including the spike results file
+- Acceptance criteria: every call in every group has a record, and every prompted call a test result or a stated reason it is untested. If a prompt fails, or the hook does not fire for a main agent, revise the plan
+- Verified by: the updated research brief, and a check that it lists every tool in the plan's group tables
+- Cleanup: any throwaway agent, hook, rule, session or task is deleted
 
 ### 2. Groups and adapter
 
