@@ -6,7 +6,7 @@ Runbook: [`runbook.md`](runbook.md). Run in a local Desktop session with permiss
 
 - An allowlisted agent calls the MCP tools directly, without `ToolSearch`. With `ToolSearch` listed, the same tools arrive deferred and must be loaded first.
 - `mcp__ccd_turn__update_plan` is not available to a subagent, even when listed.
-- `spawn_task` does not exist. `start_session` with `initiation: "own_initiative"` proposes without starting.
+- `spawn_task` does not exist locally (it does in a cloud session). `start_session` with `initiation: "own_initiative"` proposes without starting.
 - The wildcard `mcp__ccd_view__*` works.
 - An agent-frontmatter `PreToolUse` hook rejects an MCP call.
 - `set_monitor` does not require `auto_archive_on_close`; omitting it left the setting off.
@@ -35,6 +35,8 @@ Runbook: [`runbook.md`](runbook.md). Run in a local Desktop session with permiss
 | 8 `dismiss_task` immediately after proposing | Withdrawn: "Task task_45a7e14d withdrawn — the chip is no longer shown to the user." | Not reported | none |
 | Extra: `move_to_cloud` (`skip_push: true`, asked for by the human after the runbook) | Blocked in `auto` mode; nothing moved | No | First call: auto mode flagged it, and a hook added a `plan` field and quoted `summary`, asking for one resend with that input. Resend: denied by the auto mode classifier, "No rule or reason came with this block." |
 | Extra: `move_to_cloud` retried after the human gave explicit permission in chat | Moved: a cloud session (`origin: desktop_app`) from `claude/vigilant-lamport-9mayb6` at `afbaac4`, conversation carried over as a summary, pushing to a new branch `claude/vigilant-lamport-9mayb6-n2pf0s`. The local session was archived (reported by the human) | No | none |
+| Cloud: `spawn_task` from the moved session (main session, not a subagent) | A card; nothing ran until the human started it, which made a cloud session that replied "ignored" | Not reported | none |
+| Cloud: `dismiss_task` after that card was started | Nothing withdrawn | Not reported | "Task task_26f45900 is no longer pending, so there is nothing to withdraw: the user started it as a new session, or sent it to this one, which starts none. If their message asks you to do it here, no other session has it, so carry on. Nothing was changed." |
 
 Not tested: `dismiss_task` on an accepted card whose session is still running, and `move_to_cloud` outside `auto` mode.
 
