@@ -12,6 +12,8 @@ Runbook: [`runbook.md`](runbook.md). Run in a local Desktop session with permiss
 - `set_monitor` does not require `auto_archive_on_close`; omitting it left the setting off.
 - `dismiss_task` withdraws only a still-pending proposal.
 - No call prompted for approval where the human was asked.
+- `move_to_cloud` in `auto` mode was blocked until the human granted permission explicitly. Whether the mode was also changed is not recorded.
+- After the move, the SessionStart check reports `ai-git` token and signing key unresolved (`BWS_PROJECT_ID` unset, `bws` not on PATH).
 
 ## Steps
 
@@ -32,6 +34,7 @@ Runbook: [`runbook.md`](runbook.md). Run in a local Desktop session with permiss
 | 8 `dismiss_task` after the card was started (twice) | Nothing withdrawn; the started session ran and replied "ignored" | Not reported | "Task task_… is no longer pending, so there is nothing to withdraw: it was started in its own session, or the user sent it to this one, which starts none. If their message asks you to do it here, no other session has it, so carry on. Nothing was changed." |
 | 8 `dismiss_task` immediately after proposing | Withdrawn: "Task task_45a7e14d withdrawn — the chip is no longer shown to the user." | Not reported | none |
 | Extra: `move_to_cloud` (`skip_push: true`, asked for by the human after the runbook) | Blocked in `auto` mode; nothing moved | No | First call: auto mode flagged it, and a hook added a `plan` field and quoted `summary`, asking for one resend with that input. Resend: denied by the auto mode classifier, "No rule or reason came with this block." |
+| Extra: `move_to_cloud` retried after the human gave explicit permission in chat | Moved: a cloud session (`origin: desktop_app`) from `claude/vigilant-lamport-9mayb6` at `afbaac4`, conversation carried over as a summary, pushing to a new branch `claude/vigilant-lamport-9mayb6-n2pf0s`. Local-session archive not verified from the cloud | Not reported | none |
 
 Not tested: `dismiss_task` on an accepted card whose session is still running, and `move_to_cloud` outside `auto` mode.
 
