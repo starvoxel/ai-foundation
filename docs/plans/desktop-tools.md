@@ -33,7 +33,7 @@ One base name per capability. Where cloud (`claude-code-remote`) and Desktop too
 | `session_follow_up_desktop` | T0, T3 | `ccd_session_mgmt` `list_sessions`, `list_events`, `search_session_transcripts`, `export_transcript`, `send_message`                                                                                  | engineer                       |
 | `session_settings_desktop`  | T3     | `ccd_session_mgmt` `set_session_title`, `set_session_model`, `set_session_effort`, `set_session_fast_mode`, `set_session_output_style`, `unarchive_session`; `hand_off_to_session`, `open_session_in` | engineer                       |
 | `pr_follow_through`         | T0, T1 | `ccd_pr` `get_status`, `bind_pr`, `unbind_pr`, `set_monitor`                                                                                                                                          | engineer                       |
-| `task_proposal`             | T1     | `spawn_task`, `dismiss_task`                                                                                                                                                                          | engineer                       |
+| `task_proposal`             | T1     | `spawn_task`, `dismiss_task`; `start_session` (guarded to propose only)                                                                                                                               | engineer                       |
 | `plan_display`              | T1     | `ccd_turn` `update_plan`                                                                                                                                                                              | engineer                       |
 | `file_view`                 | T1     | `ccd_view` `show_pane`, `close_pane`, `get_layout`; `ccd_host` `open_in_editor`, `reveal_path`                                                                                                        | engineer                       |
 | `app_layout`                | T1     | `ccd_sidebar` except the two deletes; `ccd_window` `close_split`, `get_window_layout`, `set_sidebar_collapsed`; `ccd_view` `set_transcript_view`                                                      | engineer                       |
@@ -41,7 +41,6 @@ One base name per capability. Where cloud (`claude-code-remote`) and Desktop too
 | `app_info`                  | T2     | `get_usage`, `get_storage_usage`, `session_connectors_status`, `get_settings`, `list_start_targets`, `request_keep_awake`, `mcp-registry` (all)                                                       | engineer                       |
 | `terminal_read`             | T2     | `terminal` `list_terminal_tabs`, `read_terminal`                                                                                                                                                      | engineer                       |
 | `scheduled_read_desktop`    | T2     | `scheduled-tasks` `list_scheduled_tasks`, `list_task_runs`                                                                                                                                            | engineer                       |
-| `session_start_desktop`     | T3     | `start_session`                                                                                                                                                                                       | engineer                       |
 | `cloud_move`                | T3     | `move_to_cloud`                                                                                                                                                                                       | engineer                       |
 | `session_retire_desktop`    | T5     | `ccd_session_mgmt` `stop_session`, `archive_session` (prompted)                                                                                                                                       | engineer                       |
 | `scheduled_run_desktop`     | T5     | `scheduled-tasks` `create_scheduled_task`, `run_scheduled_task` (prompted)                                                                                                                            | engineer                       |
@@ -59,7 +58,7 @@ One base name per capability. Where cloud (`claude-code-remote`) and Desktop too
 | `pr_automation`           | T5      | `set_auto_merge`                                                                                                                   |
 | `session_cleanup`         | T5      | delete, clear, detach; `clean_up_worktrees`, `discard_kept_worktree`; `ccd_sidebar` `delete_group`, `delete_section`               |
 | `session_follow_up_cloud` | T0, T3  | cloud `list_sessions`, `list_events`, `get_event`, `send_message`                                                                  |
-| `session_start_cloud`     | T3      | cloud `create_session`                                                                                                             |
+| `session_start`           | T3      | cloud `create_session` (starts at once; it cannot only propose)                                                                    |
 | `session_settings_cloud`  | T3      | cloud `set_session_title`, `set_session_tags`                                                                                      |
 | `session_retire_cloud`    | T5      | cloud `interrupt_session`                                                                                                          |
 | `repo_scope_cloud`        | T4      | cloud `add_repo`, `register_repo_root`                                                                                             |
@@ -113,7 +112,7 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
 
 ### 3. Grants and guard
 
-- Does: update the three agents and their versions, add the engineer rules, and have the Claude adapter install a `PreToolUse` guard on agents granted `session_start_desktop`, `pr_follow_through`, `terminal_read` or a prompted group. The guard is its own script, not the Bash command block, which allows the call on an internal error. It:
+- Does: update the three agents and their versions, add the engineer rules, and have the Claude adapter install a `PreToolUse` guard on agents granted `task_proposal`, `pr_follow_through`, `terminal_read` or a prompted group. The guard is its own script, not the Bash command block, which allows the call on an internal error. It:
   - allows `start_session` only with `initiation: "own_initiative"` and no parameters beyond `title`, `prompt`, `background`, `name` and `use_worktree: true`
   - rejects `set_monitor` with `auto_archive_on_close`
   - answers `ask` for `read_terminal` and for every prompted tool except `run_in_terminal`
@@ -121,7 +120,7 @@ The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `br
 - Acceptance criteria: resolved tool sets match the "Granted" table; the guard rejects `user_asked`, `offer`, any other parameter, `auto_archive_on_close`, bad JSON and missing `tool_input`, printing why; it allows a proposal and a `set_monitor` call without that parameter, and asks for `read_terminal` and the prompted tools
 - Verified by: tool-set tests, guard unit tests, and, in the human's local session with `engineer` as the main agent: one rejected `start_session` call, one rejected `set_monitor` call, one proposal that shows a card, one `read_terminal` prompt, and one `update_plan` try (if unavailable, remove its grant)
 - `permissions.ask`: installing an agent granted `run_in_terminal` or `move_to_cloud` adds rules for those two to the scope's settings file, keeping existing entries; uninstall removes them. The installer cannot do this today. The rules apply to every agent in that scope
-- If the guard does not fire for the main agent, stop and revise the plan: `session_start_desktop`, `set_monitor`, `terminal_read` and the prompted groups are not granted without it
+- If the guard does not fire for the main agent, stop and revise the plan: `start_session`, `set_monitor`, `terminal_read` and the prompted groups are not granted without it
 
 ## Requirements
 
