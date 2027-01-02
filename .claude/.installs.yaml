@@ -25,7 +25,7 @@ bundles:
       - path: .claude/standards/typescript_testing.md
         hash: sha256:d054c56fb674bfb939032f57b823021cce53f367cdee764bb5f9fa60e39cdd2d
       - path: .claude/agents/engineer.md
-        hash: sha256:340e94d1a6121364c1e8d63285f0f9739f526ea55575fdcf0f85ffcdc2bae65c
+        hash: sha256:6081cfcc392f99294f0093297f6d07e5823cfb7d3e5b2ef0c86455068a476c41
       - path: .claude/agents/engineering-researcher.md
         hash: sha256:11d6111b552a3af9e9929b7cdb6943c530c88738b83ad13d9ebc4f92fce913a1
       - path: .claude/agents/reviewer.md
@@ -73,7 +73,7 @@ bundles:
       - path: .claude/skills/pr-authoring/SKILL.md
         hash: sha256:dc5e898ad4cd5e2986a6b4b5cc29b309de5a55071941fc1d9ad80954feaf88e5
       - path: .claude/skills/subagent-prompting/SKILL.md
-        hash: sha256:9020e2cd4e33e4200d940c5d1da3b6932717a54afe3a01de8af697b3d5c0fde8
+        hash: sha256:0b3c9fbe20f1e2480a6d88291cfb91b5b2913f7426569a207c55dd0ece82d5ec
       - path: .claude/skills/subagent-prompting/reference/briefs.md
         hash: sha256:38c9dea5aba8c65b0b8df4cd6459cb1c0a007df6ee2df6ec52f1d4290cfc6a4f
       - path: .claude/skills/pr-stewardship/SKILL.md
@@ -93,10 +93,11 @@ bundles:
     servers: []
     hooks:
       - block-command
+      - tool-guard
     sourceHashes:
-      agents/engineer.yaml: sha256:782b305b3613b2d2ade616335de8c727e8a1ec855c9fb8cd88a0b1f36bc3339c
-      agents/engineering-researcher.yaml: sha256:256ad5d9a42b829e06a5ea69c29d1cf1b866675962a44eebdf31dba753e69509
-      agents/reviewer.yaml: sha256:dcddc8a4b96da4ce253ca6e733772477fa77d89be7d02c2d698d440e9d9f39c7
+      agents/engineer.yaml: sha256:2d12a08e426daecae27c4e40c418b011c5838e547480e446b568c722767d1605
+      agents/engineering-researcher.yaml: sha256:6b0f92e069a2efd4b648177077db1a3cc228c5d0872e246e9de224ed2a447f96
+      agents/reviewer.yaml: sha256:0e75b71828e00615ab019a40244a3d1127332258fea8d94cd9e740d3887e8e90
       steering/global/concision.md: sha256:413f531a1d1f60ec5ac4ffee419297a675b1af4704df864fdbd43b67377f135a
       steering/global/core.md: sha256:ff2c3dbd4a04e1a0db68b3785bccd404e8c377e3e932014117fe6b93d5f80302
       steering/global/knowledge-consumption.md: sha256:21509323004190ff3d69b2d3f5e69466c33ccb330ec1177c2f51f00b6a48736e
@@ -118,7 +119,7 @@ bundles:
       skills/feature-planning/SKILL.md: sha256:3ba31822d49b28c34c1c1434907cf3568c46bc31e583dee652e9e8495f918551
       skills/feature-planning/reference/template.md: sha256:d91c475b8a2ac745ddc4da27d3fd1d451320204667758fc539afd538688d012d
       skills/pr-authoring/SKILL.md: sha256:dc5e898ad4cd5e2986a6b4b5cc29b309de5a55071941fc1d9ad80954feaf88e5
-      skills/subagent-prompting/SKILL.md: sha256:9020e2cd4e33e4200d940c5d1da3b6932717a54afe3a01de8af697b3d5c0fde8
+      skills/subagent-prompting/SKILL.md: sha256:0b3c9fbe20f1e2480a6d88291cfb91b5b2913f7426569a207c55dd0ece82d5ec
       skills/subagent-prompting/reference/briefs.md: sha256:38c9dea5aba8c65b0b8df4cd6459cb1c0a007df6ee2df6ec52f1d4290cfc6a4f
       skills/pr-stewardship/SKILL.md: sha256:8a5baa5136b921149cd86aa97d268014159931642fbe9cafb92257cb334b4cc7
       skills/review-severity/SKILL.md: sha256:fd2ff5cb5e8cd950fe228038dd32ce82bd2c88f9dd1e885b790a2ca43d701b55
@@ -131,12 +132,30 @@ servers: {}
 hooks:
   block-command_claude:
     files:
-      - path: .claude/scripts/block-command/logic.js
-        hash: sha256:e95ccb8318398bd2b4c50d257d0541950874072cc43660e36131a1012d9b9e8e
+      - path: .claude/scripts/block-command/package.json
+        hash: sha256:5a065fe7d8eab2a582f428e11c2ea63aaf70607a54f69cfd5c711b5c53d91b32
       - path: .claude/scripts/block-command/cli.js
         hash: sha256:bb1eba15523602a7989fec5c2f59b55f920d0e77a0becd9659ed599b38210c84
+      - path: .claude/scripts/block-command/logic.js
+        hash: sha256:e95ccb8318398bd2b4c50d257d0541950874072cc43660e36131a1012d9b9e8e
     installedBy:
       - engineering
     sourceHashes:
       lib/harnesses/assets/block-command/cli.js: sha256:bb1eba15523602a7989fec5c2f59b55f920d0e77a0becd9659ed599b38210c84
       lib/harnesses/assets/block-command/logic.js: sha256:e95ccb8318398bd2b4c50d257d0541950874072cc43660e36131a1012d9b9e8e
+  tool-guard_claude:
+    files:
+      - path: .claude/scripts/tool-guard/package.json
+        hash: sha256:5a065fe7d8eab2a582f428e11c2ea63aaf70607a54f69cfd5c711b5c53d91b32
+      - path: .claude/scripts/tool-guard/cli.js
+        hash: sha256:aa8e2ed13309a59080c2747b5a6c6c3c3fa616cb8269773df2803327fedbe5f0
+      - path: .claude/scripts/tool-guard/logic.js
+        hash: sha256:a44058d82a4b38a4a57934c4518136f9d3bdd89bfd270e320550d2d67e6d101c
+      - path: .claude/scripts/tool-guard/rules.js
+        hash: sha256:2c25080173f500d4d14020813772b4a76a0976dc477f7a607567d9d37b68dc0f
+    installedBy:
+      - engineering
+    sourceHashes:
+      lib/harnesses/assets/tool-guard/cli.js: sha256:aa8e2ed13309a59080c2747b5a6c6c3c3fa616cb8269773df2803327fedbe5f0
+      lib/harnesses/assets/tool-guard/logic.js: sha256:a44058d82a4b38a4a57934c4518136f9d3bdd89bfd270e320550d2d67e6d101c
+      lib/harnesses/assets/tool-guard/rules.js: sha256:2c25080173f500d4d14020813772b4a76a0976dc477f7a607567d9d37b68dc0f
