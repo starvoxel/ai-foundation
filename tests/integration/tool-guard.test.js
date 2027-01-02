@@ -170,4 +170,14 @@ describe('guard install at project scope', () => {
     }
     assert.match(lines.join('\n'), /set_auto_merge/);
   });
+
+  it('has --check report, not crash on, an unreadable settings file', () => {
+    assert.equal(install(), 0);
+    writeFileSync(settingsFile(), '{ broken');
+    const check = { args: { scope: 'project', check: true }, positional: [] };
+    assert.equal(
+      quietly(() => runInstall(check, REPO, project)),
+      0,
+    );
+  });
 });
