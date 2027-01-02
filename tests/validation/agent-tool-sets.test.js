@@ -18,13 +18,13 @@
  * CLAUDE_NATIVE / KIRO_UNSUPPORTED tables, which are independent of the
  * adapters' `TOOL_MAP`. Changing an agent yaml without updating AGENT_GRANTS
  * fails the "grants match" test; adding an agent without an entry fails too.
- * The cluster literals are intentionally duplicated in tests/unit/claude-adapter.test.js and
- * tests/unit/resolved-tool-sets.test.js; a deliberate cluster change must edit all three.
+ * Group clusters come from tests/fixtures/tool-clusters.js.
  * Order is not a grant, so sets are compared sorted.
  */
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -32,6 +32,7 @@ import { parseYaml, getAgentFiles } from '../../lib/test-helpers.js';
 import { parseFrontmatter } from '../../lib/file-utils.js';
 import * as claude from '../../lib/harnesses/claude.js';
 import * as kiro from '../../lib/harnesses/kiro.js';
+import { CLAUDE_GROUP_CLUSTERS } from '../fixtures/tool-clusters.js';
 
 const AGENTS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'agents');
 
@@ -98,8 +99,6 @@ const AGENT_GRANTS = {
   },
 };
 
-const CCR = (...names) => names.map((n) => `mcp__claude-code-remote__${n}`);
-
 /**
  * Independent expectation of how each name resolves on Claude. A name absent
  * from this table (and not `@server/tool`) is a test-authoring error.
@@ -119,12 +118,7 @@ const CLAUDE_NATIVE = {
   ask_user: ['AskUserQuestion'],
   task: ['TaskCreate', 'TaskUpdate', 'TaskGet', 'TaskList', 'TaskStop'],
   skill: ['Skill'],
-  session_info: CCR('read_documentation', 'get_session'),
-  pr_follow_through: [
-    ...CCR('subscribe_pr_activity', 'unsubscribe_pr_activity', 'send_later'),
-    'ReadNotifications',
-  ],
-  repo_list: CCR('list_repos'),
+  ...CLAUDE_GROUP_CLUSTERS,
 };
 
 /** Names Kiro has no equivalent for; everything else resolves to itself. */
@@ -133,12 +127,7 @@ const KIRO_UNSUPPORTED = new Set([
   'ask_user',
   'task',
   'skill',
-  'session_info',
-  'pr_follow_through',
-  'repo_list',
-  'session_control',
-  'repo_scope',
-  'routines',
+  ...Object.keys(CLAUDE_GROUP_CLUSTERS),
 ]);
 
 /** Platform-server references Kiro cannot hold: dropped, never passed through (plan Q6). */
@@ -183,6 +172,57 @@ describe('web access', () => {
       })
       .map((file) => file.replace(/\.yaml$/, ''));
     assert.deepEqual(holders, ['engineering-researcher']);
+  });
+});
+
+describe('browser and computer control', () => {
+  const holdersOf = (group, servers) =>
+    agentFiles
+      .filter((file) => {
+        const agent = parseYaml(join(AGENTS_DIR, file));
+        return [...(agent.tools ?? []), ...(agent.approved_tools ?? [])].some(
+          (t) => t === group || servers.some((server) => t.startsWith(`@${server}/`)),
+        );
+      })
+      .map((file) => file.replace(/\.yaml$/, ''));
+
+  it('no agent but engineering-researcher holds browser tools', () => {
+    const holders = holdersOf('browser', ['Claude_Browser', 'claude-in-chrome']);
+    assert.deepEqual(
+      holders.filter((name) => name !== 'engineering-researcher'),
+      [],
+    );
+  });
+
+  it('no agent holds computer-use tools', () => {
+    assert.deepEqual(holdersOf('computer_use', ['computer-use']), []);
+  });
+});
+
+describe('observed Desktop tools', () => {
+  it('every tool in the research table is in a platform-tool group', () => {
+    const doc = readFileSync(join(AGENTS_DIR, '..', 'docs', 'research', 'desktop-mcp-tools.md'), {
+      encoding: 'utf8',
+    });
+    const table = doc.split('## Observed tools')[1].split('Also present')[0];
+    const mapped = new Set(Object.values(CLAUDE_GROUP_CLUSTERS).flat());
+    const missing = [];
+    let servers = 0;
+    for (const line of table.split('\n')) {
+      const row = /^\| `([\w-]+)`\s*\|(.*)\|$/.exec(line.trim());
+      if (!row) continue;
+      servers += 1;
+      const [, server, cell] = row;
+      // computer-use lists its app_ tools as a prefix followed by bare suffixes.
+      const [plain, appSuffixes = ''] = cell.split('and `app_` +');
+      const names = (text) => [...text.matchAll(/`(\w+)`/g)].map((m) => m[1]);
+      const tools = [...names(plain), ...names(appSuffixes).map((n) => `app_${n}`)];
+      for (const tool of tools) {
+        if (!mapped.has(`mcp__${server}__${tool}`)) missing.push(`${server}/${tool}`);
+      }
+    }
+    assert.equal(servers, 18);
+    assert.deepEqual(missing, []);
   });
 });
 

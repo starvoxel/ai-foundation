@@ -13,11 +13,9 @@
  * the Claude cluster per group, the Kiro-unsupported result per group (dropped
  * and reported), the T0 baseline, and shared-member dedupe (plan Q10).
  *
- * The expected clusters below are deliberately literal and independent of
- * `TOOL_MAP`, so a change to a cluster fails here and must be made on purpose.
- * The cluster literals are intentionally duplicated in tests/unit/claude-adapter.test.js and
- * tests/validation/agent-tool-sets.test.js; a deliberate cluster change must edit all three.
- * Per-agent resolution lives in tests/validation/agent-tool-sets.test.js.
+ * The expected clusters are literals in tests/fixtures/tool-clusters.js,
+ * independent of `TOOL_MAP`. Per-agent resolution lives in
+ * tests/validation/agent-tool-sets.test.js.
  */
 
 import { describe, it, afterEach } from 'node:test';
@@ -28,45 +26,10 @@ import { resolveTools, UNSUPPORTED } from '../../lib/harnesses/base.js';
 import * as claude from '../../lib/harnesses/claude.js';
 import * as kiro from '../../lib/harnesses/kiro.js';
 import { parseFrontmatter } from '../../lib/file-utils.js';
+import { CLAUDE_GROUP_CLUSTERS, SHARED_MEMBERS } from '../fixtures/tool-clusters.js';
 
 const CCR = (...names) => names.map((n) => `mcp__claude-code-remote__${n}`);
 
-/** group name → expected Claude cluster (literal; tier T0-T5 in definition order, ADR 0007). */
-const CLAUDE_GROUP_CLUSTERS = {
-  // T0
-  session_info: CCR('read_documentation', 'get_session'),
-  // T1 (ReadNotifications is a core, non-MCP tool, plan Q10)
-  pr_follow_through: [
-    ...CCR('subscribe_pr_activity', 'unsubscribe_pr_activity', 'send_later'),
-    'ReadNotifications',
-  ],
-  // T2
-  repo_list: CCR('list_repos'),
-  // T3
-  session_control: CCR(
-    'list_sessions',
-    'list_events',
-    'get_event',
-    'create_session',
-    'send_message',
-    'interrupt_session',
-    'set_session_title',
-    'set_session_tags',
-  ),
-  // T4
-  repo_scope: CCR('add_repo', 'register_repo_root'),
-  // T5
-  routines: CCR(
-    'create_trigger',
-    'update_trigger',
-    'delete_trigger',
-    'fire_trigger',
-    'get_trigger',
-    'list_triggers',
-    'watch_url',
-    'unwatch_url',
-  ),
-};
 const GROUPS = Object.keys(CLAUDE_GROUP_CLUSTERS);
 
 const GENERIC_NAMES = [
@@ -109,7 +72,7 @@ describe('resolved tool sets: platform-tool groups', () => {
     assert.deepEqual(defined.toSorted(), GROUPS.toSorted());
   });
 
-  describe('claude: each group resolves to its claude-code-remote cluster', () => {
+  describe('claude: each group resolves to its cluster', () => {
     for (const group of GROUPS) {
       it(group, () => {
         const result = claudeResolve([group], [group]);
@@ -118,21 +81,35 @@ describe('resolved tool sets: platform-tool groups', () => {
       });
     }
 
-    it('grants a group all-or-nothing: no member appears without the group', () => {
+    it('grants a group all-or-nothing: no member appears without a group that holds it', () => {
       for (const group of GROUPS) {
         const others = GROUPS.filter((g) => g !== group);
         const { tools } = claudeResolve(['read', ...others]);
         for (const member of CLAUDE_GROUP_CLUSTERS[group]) {
+          if (SHARED_MEMBERS[member]) continue;
           assert.ok(!tools.includes(member), `${member} leaked without "${group}"`);
         }
       }
+    });
+
+    it('shares no member between groups except the named restricted/broader pairs', () => {
+      const holders = {};
+      for (const [group, members] of Object.entries(CLAUDE_GROUP_CLUSTERS)) {
+        for (const member of members) (holders[member] ??= []).push(group);
+      }
+      const shared = Object.fromEntries(
+        Object.entries(holders)
+          .filter(([, groups]) => groups.length > 1)
+          .map(([member, groups]) => [member, groups.toSorted()]),
+      );
+      assert.deepEqual(shared, SHARED_MEMBERS);
     });
 
     it('resolves all groups together to the union of the clusters, nothing dropped', () => {
       const result = claudeResolve(GROUPS);
       assert.deepEqual(
         result.tools.toSorted(),
-        Object.values(CLAUDE_GROUP_CLUSTERS).flat().toSorted(),
+        [...new Set(Object.values(CLAUDE_GROUP_CLUSTERS).flat())].toSorted(),
       );
       assert.deepEqual(result.dropped, []);
     });
@@ -158,9 +135,9 @@ describe('resolved tool sets: platform-tool groups', () => {
   });
 
   describe('T0 baseline (session_info)', () => {
-    it('claude: grants read_documentation and get_session, nothing dropped', () => {
+    it('claude: grants the session_info cluster, nothing dropped', () => {
       const result = claudeResolve(['session_info']);
-      assert.deepEqual(result.tools, CCR('read_documentation', 'get_session'));
+      assert.deepEqual(result.tools, CLAUDE_GROUP_CLUSTERS.session_info);
       assert.deepEqual(result.dropped, []);
     });
 
@@ -173,9 +150,8 @@ describe('resolved tool sets: platform-tool groups', () => {
 });
 
 describe('resolved tool sets: shared-member dedupe (plan Q10)', () => {
-  // No two real groups share a member today (ReadNotifications is held by
-  // pr_follow_through only). Every case below that overlaps groups is
-  // therefore SYNTHETIC: an injected mapping, not a real group.
+  // The one real shared member (`start_session`) is covered above. The cases
+  // below are SYNTHETIC: an injected mapping, not a real group.
 
   describe('synthetic mapping through the shared resolver', () => {
     const toolMap = {
