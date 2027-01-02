@@ -27,6 +27,7 @@ Have one open PR you do not mind being monitored. Stay at the keyboard: prompts 
 - Before each call, say what it will do. After it, record the exact rejection text, or ask whether a prompt appeared and what it said.
 - **Deny** means the human denies the prompt; confirm nothing happened. Never allow a call marked deny.
 - Fill in the `Result` column: `pass`, `fail: <what happened>` or `not run: <why>`. Never copy terminal output, tokens or transcripts.
+- Before recording `not run`, retry up to 3 times if you can fix the cause quickly (a wrong or missing argument, a missing throwaway) or the human made a mistake. For a human mistake, say exactly what you want before each retry: which button to press, in which session, and what should happen. A retry never changes what is being tested: a rejection, or a call that ran without its prompt, is a result, not a cause to fix.
 - **Stop at once** if A1 is not rejected: the guard is not firing for a main agent, and the plan says to revise it.
 - Commit this file with `ai-git` after each pass and push.
 
