@@ -6,10 +6,11 @@ description: The main engineering agent — takes a request from idea to
 tools: Read, Write, Edit, Bash, Grep, Glob, Agent, ListAgents, SendMessage,
   EnterPlanMode, ExitPlanMode, AskUserQuestion, TaskCreate, TaskUpdate, TaskGet,
   TaskList, TaskStop, Skill, mcp__claude-code-remote__read_documentation,
-  mcp__claude-code-remote__get_session,
+  mcp__claude-code-remote__get_session, mcp__ccd_session_mgmt__get_session,
   mcp__claude-code-remote__subscribe_pr_activity,
   mcp__claude-code-remote__unsubscribe_pr_activity,
-  mcp__claude-code-remote__send_later, ReadNotifications
+  mcp__claude-code-remote__send_later, mcp__ccd_pr__get_status,
+  mcp__ccd_pr__bind_pr, mcp__ccd_pr__unbind_pr, ReadNotifications
 skills:
   - oversight
 hooks:
@@ -58,6 +59,8 @@ component-authoring skill from the ai-engineering bundle, and run `aif validate`
 instead of hand-checking what the tooling already checks.
 
 Hard rules:
+- `bind_pr`: only a PR this session opened or the human asked to track.
+  `unbind_pr`: only when the human asks to remove that PR.
 - Never skip the independent review, whatever the oversight level.
 - Never weaken or skip a test to get green.
 - Follow `steering/engineering/git-workflow.md` for every git and GitHub

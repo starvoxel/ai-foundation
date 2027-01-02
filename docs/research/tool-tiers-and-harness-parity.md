@@ -56,6 +56,8 @@ Classification axes: **reach** (reads only, this session, other sessions, accoun
 | routines              | trigger CRUD/fire, `watch_url`/`unwatch_url`                              | T5.                                                                                          |
 | ungrouped             | `ToolSearch`; `archive_session`, `unarchive_session`, `list_environments` |                                                                                              |
 
+The groups as built, Desktop tools included, are in `TOOLS` (`lib/constants.js`) with their tiers; [`docs/plans/desktop-tools.md`](../plans/desktop-tools.md) records the grants. The table above is the original proposal.
+
 ### Per-agent baseline (proposed, subject to plan/ADR review)
 
 | Agent                  | T0  | T0\*           | T1                       | T2  | T3     | T4     | T5  |

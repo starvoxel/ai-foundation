@@ -18,6 +18,7 @@ import {
   transformSteering,
   parseFrontmatter,
 } from '../../lib/harnesses/kiro.js';
+import { CLAUDE_GROUP_CLUSTERS } from '../fixtures/tool-clusters.js';
 import { UNSUPPORTED } from '../../lib/harnesses/base.js';
 
 describe('unit: kiro adapter', () => {
@@ -68,14 +69,7 @@ describe('unit: kiro adapter', () => {
   });
 
   describe('platform-tool groups', () => {
-    const GROUPS = [
-      'session_info',
-      'pr_follow_through',
-      'repo_list',
-      'session_control',
-      'repo_scope',
-      'routines',
-    ];
+    const GROUPS = Object.keys(CLAUDE_GROUP_CLUSTERS);
 
     it('maps every group to UNSUPPORTED', () => {
       for (const group of GROUPS) assert.equal(TOOL_MAP[group], UNSUPPORTED, group);

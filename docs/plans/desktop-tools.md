@@ -122,12 +122,12 @@ These cover every agent in the scope, the human's plain sessions included.
 ### 2. Groups and adapter
 
 - Does: add the groups to `lib/constants.js`, `TOOL_MAP` and Kiro's unsupported list; update `05_02_harness_adapters.md` and the tiers doc
-- Acceptance criteria: every tool in the brief's observed table and every cloud tool in a group here maps from exactly one group, except `set_monitor` and `start_session`, which are in their named pairs; Kiro installs report the drop and do not fail; the web-access test covers `browser` and `computer_use`
+- Acceptance criteria: every tool in the brief's observed table and every cloud tool in a group here maps from exactly one group, except `set_monitor` and `start_session`, which are in their named pairs (`set_monitor` joins `pr_follow_through` in milestone 3, with its guard); Kiro installs report the drop and do not fail; the web-access test covers `browser` and `computer_use`
 - Verified by: unit and validation tests, including an exact-membership test per group
 
 ### 3. Grants and guard
 
-- Does: update the three agents and their versions, add the engineer rules, and have the Claude adapter install a `PreToolUse` guard on agents granted `task_proposal`, `pr_follow_through`, `terminal_read` or a prompted group. The guard is its own script, not the Bash command block, which allows the call on an internal error. It:
+- Does: add `set_monitor` to `pr_follow_through`, update the three agents and their versions, add the engineer rules, and have the Claude adapter install a `PreToolUse` guard on agents granted `task_proposal`, `pr_follow_through`, `terminal_read` or a prompted group. The guard is its own script, not the Bash command block, which allows the call on an internal error. It:
   - allows `start_session` only with `initiation: "own_initiative"` and no parameters beyond `title`, `prompt`, `background`, `name` and `use_worktree: true`
   - rejects `set_monitor` with `auto_archive_on_close`, unless the agent holds `pr_auto_archive`
   - applies the agent's `blocked_commands` to `run_in_terminal`, with no broader group
