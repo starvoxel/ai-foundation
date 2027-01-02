@@ -21,7 +21,7 @@ Behavior cited as observed comes from the [tool research](../research/desktop-mc
 
 Groups are named for a capability and reuse an existing group where it matches. Tiers are from [`tool-tiers-and-harness-parity.md`](../research/tool-tiers-and-harness-parity.md), extended here to Desktop.
 
-A tool is granted to `engineer` unless it deletes or stops work, widens access, changes app configuration, runs commands, merges, schedules unattended runs, or brings in web content. The exceptions are the "prompted" groups below.
+A tool is granted to `engineer` unless it deletes sessions, files or tasks or stops work, widens access, changes app configuration, runs commands, merges, schedules unattended runs, or brings in web content. The exceptions are the "prompted" groups below. Deleting a sidebar section or group is not destructive: its sessions are kept.
 
 One base name per capability. Where cloud (`claude-code-remote`) and Desktop tools both serve it, the group is split into `_desktop` and `_cloud`, so each is granted separately. `session_info` and `pr_follow_through` stay single groups, already granted on both sides. The existing `session_control` and `routines` groups are replaced by the split ones, and `repo_scope` is split; no agent here holds them, but an outside agent definition naming one would need updating.
 
@@ -43,7 +43,7 @@ A group may grant a tool in a restricted form, enforced by the guard, while a br
 | `app_info`                  | T2     | `get_usage`, `get_storage_usage`, `session_connectors_status`, `get_settings`, `list_start_targets`, `request_keep_awake`, `mcp-registry` (all)                                | engineer                       |
 | `terminal_read`             | T2     | `terminal` `list_terminal_tabs`, `read_terminal`                                                                                                                               | engineer                       |
 | `scheduled_read_desktop`    | T2     | `scheduled-tasks` `list_scheduled_tasks`, `list_task_runs`                                                                                                                     | engineer                       |
-| `cloud_move`                | T3     | `move_to_cloud`                                                                                                                                                                | engineer                       |
+| `cloud_move`                | T3     | `move_to_cloud` (prompted by the `ask` rule)                                                                                                                                   | engineer                       |
 | `session_retire_desktop`    | T5     | `ccd_session_mgmt` `stop_session`, `archive_session` (prompted)                                                                                                                | engineer                       |
 | `scheduled_run_desktop`     | T5     | `scheduled-tasks` `create_scheduled_task`, `run_scheduled_task` (prompted)                                                                                                     | engineer                       |
 | `repo_scope_desktop`        | T4     | `ccd_directory` (all) (prompted)                                                                                                                                               | engineer                       |
@@ -61,9 +61,9 @@ A group may grant a tool in a restricted form, enforced by the guard, while a br
 | `computer_use`            | T4, web | `computer-use` (all)                                                                                                               |
 | `pr_auto_archive`         | T5      | `set_monitor`, unrestricted (allows `auto_archive_on_close`)                                                                       |
 | `pr_automation`           | T5      | `set_auto_merge`                                                                                                                   |
-| `session_cleanup`         | T5      | delete, clear, detach; `discard_kept_worktree`                                                                                     |
+| `session_cleanup`         | T5      | `delete_session`, `clear_session`, `detach_session`; `discard_kept_worktree`                                                       |
 | `session_follow_up_cloud` | T0, T3  | cloud `list_sessions`, `list_events`, `get_event`, `send_message`                                                                  |
-| `session_start_desktop`   | T3      | `start_session`, unrestricted (prompted if ever granted)                                                                           |
+| `session_start_desktop`   | T3      | `start_session`, unrestricted: proposals pass, anything else is prompted                                                           |
 | `session_start_cloud`     | T3      | cloud `create_session` (starts at once; it cannot only propose)                                                                    |
 | `session_settings_cloud`  | T3      | cloud `set_session_title`, `set_session_tags`, `unarchive_session`                                                                 |
 | `session_retire_cloud`    | T5      | cloud `interrupt_session`, `archive_session`                                                                                       |
@@ -115,13 +115,13 @@ These cover every agent in the scope, the human's plain sessions included.
 
 ### 1. Understand and test every tool (done)
 
-- Result: [`desktop-mcp-tools.md`](../research/desktop-mcp-tools.md). Every mechanism the plan relies on worked
-- Not seen: `auto` mode in the cloud, and success of `delete_session`, `run_scheduled_task`, `set_setting`, `reconnect_session_connector`, `move_to_cloud` and `request_credential`
+- Result: [`desktop-mcp-tools.md`](../research/desktop-mcp-tools.md). Every local mechanism the plan relies on worked; no cloud settings rule was tried
+- Not seen: `auto` mode in the cloud; any run of `clean_up_worktrees`, `set_session_connector_enabled` or the browser and computer tools; and success of `delete_session`, `run_scheduled_task`, `set_setting`, `reconnect_session_connector`, `move_to_cloud` and `request_credential`
 
 ### 2. Groups and adapter
 
 - Does: add the groups to `lib/constants.js`, `TOOL_MAP` and Kiro's unsupported list; update `05_02_harness_adapters.md` and the tiers doc
-- Acceptance criteria: every tool in the brief's observed table, and every tool in the replaced cloud groups, maps from exactly one group; Kiro installs report the drop and do not fail; the web-access test covers `browser` and `computer_use`
+- Acceptance criteria: every tool in the brief's observed table and every cloud tool in a group here maps from exactly one group, except `set_monitor` and `start_session`, which are in their named pairs; Kiro installs report the drop and do not fail; the web-access test covers `browser` and `computer_use`
 - Verified by: unit and validation tests, including an exact-membership test per group
 
 ### 3. Grants and guard
@@ -131,18 +131,21 @@ These cover every agent in the scope, the human's plain sessions included.
   - rejects `set_monitor` with `auto_archive_on_close`, unless the agent holds `pr_auto_archive`
   - applies the agent's `blocked_commands` to `run_in_terminal`, with no broader group
   - answers `ask` for `read_terminal` and for every prompted tool except `run_in_terminal`
-  - leaves `start_session` unrestricted for an agent holding `session_start_desktop`
+  - for an agent holding `session_start_desktop`, allows a proposal and answers `ask` for any other `start_session` call
   - exits 2 on any internal error
 - Acceptance criteria: resolved tool sets match the "Granted" table; the guard rejects `user_asked`, `offer`, any other parameter, `auto_archive_on_close`, bad JSON and missing `tool_input`, printing why; it allows a proposal and a `set_monitor` call without that parameter, and asks for `read_terminal` and the prompted tools
-- Every implemented control is tested one by one in the local session, not by sample: each hook-prompted call, each `ask` rule, the `deny` rule and each guard restriction. Destructive calls are denied at the prompt or run only against throwaway targets
-- Verified by: tool-set tests, guard unit tests (including each broader group and a blocked `run_in_terminal` command), the per-control results recorded in the research brief, and, in the human's local session with `engineer` as the main agent: one rejected `start_session` call, one rejected `set_monitor` call, one proposal that shows a card, and one `read_terminal` prompt
+- The installer tests cover adding and removing the settings rules, including a rule the user already had, which survives uninstall
+- Each prompt still appears with a matching "always allow" rule in `settings.local.json`; if not, revise the plan
+- The three cloud `ask` rules are tested in a cloud session
+- Every other implemented control is tested one by one in the local session, not by sample: each hook-prompted call, each `ask` rule, the `deny` rule and each guard restriction. Destructive calls are denied at the prompt or run only against throwaway targets
+- Verified by: tool-set tests, guard unit tests (including each broader group and blocked `run_in_terminal` commands, with `git.exe status` and `& git status`), the per-control results recorded in the research brief, and, in the human's local session with `engineer` as the main agent: one rejected `start_session` call, one rejected `set_monitor` call, one proposal that shows a card, and one `read_terminal` prompt
 - Settings rules: installing `engineer` adds the "Settings rules" table to the scope's settings file, keeping existing entries; uninstall removes them. The installer cannot do this today
 - Add the multi-session messaging guidance to `skill/subagent-prompting`
 - If the guard does not fire for the main agent, stop and revise the plan: `start_session`, `set_monitor`, `terminal_read` and the prompted groups are not granted without it
 
 ## Requirements
 
-- Security: no grant beyond "Granted"; the "only when the human asks" rules for `bind_pr` and `unbind_pr` are prompt-only, and `send_message` is unenforced, by choice; web groups stay researcher-only; the prompts and guard protect against mistakes, not a determined bypass (an agent with `Write` and `Bash` can edit them); the guard fails closed on input it cannot read. Residual risk: a guard that cannot launch (no `node`, unresolved path) does not block
+- Security: no grant beyond "Granted"; prompt-only by choice: the "only when the human asks" rules for `bind_pr` and `unbind_pr`, which PR `set_monitor` may touch and its `address_comments` value, and the `set_session_model` model limit; `send_message` is unenforced by choice; web groups stay researcher-only; the prompts and guard protect against mistakes, not a determined bypass (an agent with `Write` and `Bash` can edit them); the guard fails closed on input it cannot read. Residual risk: a guard that cannot launch (no `node`, unresolved path) does not block
 - Logging: the hook prints why it rejected a call
 
 ## Open questions

@@ -275,7 +275,7 @@ Same conditions as above.
 - The `fire_trigger` prompt arrived as a new message after the turn ended, although the task had been deleted by then.
 - `update_environment`, `create_environment` and `switch_environment` were meant to be denied and were allowed, so their deny path is untested.
 - `ai-git` resolved its token and signing key in this session, and its commits were signed and pushed. Local signature verification failed: `gpg.ssh.allowedSignersFile` is not configured.
-- Every tool named by the plan's `_cloud` groups was present. These cloud tools are in no group in the plan or `lib/constants.js`: `archive_session`, `unarchive_session`, `get_environment`, `list_environments`, `create_environment`, `update_environment`, `switch_environment`, `confirm_repository_trust`, `list_computer_folders`, `request_computer_folder`, `offer_new_repository`, `request_credential`, `resolve_project_session`.
+- Every tool named by the plan's `_cloud` groups was present. At the time of the run, these cloud tools were in no group in the plan or `lib/constants.js` (the plan has since grouped the two archive tools): `archive_session`, `unarchive_session`, `get_environment`, `list_environments`, `create_environment`, `update_environment`, `switch_environment`, `confirm_repository_trust`, `list_computer_folders`, `request_computer_folder`, `offer_new_repository`, `request_credential`, `resolve_project_session`.
 
 ## Use cases (milestone 1)
 
@@ -501,7 +501,7 @@ Several official pages tell AI agents to search with `GET https://code.claude.co
 
 - Names are `mcp__<server>__<tool>`. In `tools`, `mcp__<server>__*` grants a whole server; `disallowedTools` also takes `mcp__<server>` and `mcp__*` ([O](https://code.claude.com/docs/en/sub-agents)). [#53865](https://github.com/anthropics/claude-code/issues/53865) [I] reports wildcards failing in `tools`; current behaviour untested.
 - Omitting `tools` inherits the main conversation's MCP tools; an explicit list limits the subagent to it, so it must name them. Running in the background does not strip MCP tools ([O](https://code.claude.com/docs/en/sub-agents#available-tools)).
-- Desktop tools can be deferred behind ToolSearch ([I](https://github.com/anthropics/claude-code/issues/112142)). Whether an allowlisted agent then needs `ToolSearch` listed: UNVERIFIED.
+- Desktop tools can be deferred behind ToolSearch ([I](https://github.com/anthropics/claude-code/issues/112142)). Whether an allowlisted agent then needs `ToolSearch` listed was unverified when researched; the live run showed it does not (see Findings).
 - One subagent was seen holding `spawn_task` and `mark_chapter` ([I](https://github.com/anthropics/claude-code/issues/77674)). Some tools refuse subagents, e.g. `set_session_title` [L].
 - Repo: `mapMcpToolRef` in `lib/harnesses/claude.js` turns `@server/tool` into this form, keeping hyphens. It would rewrite `*` to `_` (inference from code).
 
