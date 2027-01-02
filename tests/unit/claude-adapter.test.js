@@ -415,6 +415,13 @@ describe('unit: claude adapter', () => {
   });
 
   describe('detectSharedResource()', () => {
+    it('needs the block-command parser alongside the tool guard', () => {
+      assert.deepEqual(detectSharedResource({ tools: ['terminal_read'] }), [
+        'block-command',
+        'tool-guard',
+      ]);
+    });
+
     const baseAgent = {
       name: 'restricted',
       version: '0.1.0',
@@ -427,16 +434,16 @@ describe('unit: claude adapter', () => {
 
     it('returns the block-command resource name when blocked_commands is non-empty', () => {
       const agent = { ...baseAgent, blocked_commands: ['git *'] };
-      assert.equal(detectSharedResource(agent), BLOCK_COMMAND_RESOURCE);
+      assert.deepEqual(detectSharedResource(agent), [BLOCK_COMMAND_RESOURCE]);
     });
 
-    it('returns null when blocked_commands is absent', () => {
-      assert.equal(detectSharedResource(baseAgent), null);
+    it('returns nothing when blocked_commands is absent', () => {
+      assert.deepEqual(detectSharedResource(baseAgent), []);
     });
 
-    it('returns null when blocked_commands is an empty array', () => {
+    it('returns nothing when blocked_commands is an empty array', () => {
       const agent = { ...baseAgent, blocked_commands: [] };
-      assert.equal(detectSharedResource(agent), null);
+      assert.deepEqual(detectSharedResource(agent), []);
     });
   });
 });

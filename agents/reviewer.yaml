@@ -1,6 +1,6 @@
 ---
 name: "reviewer"
-version: "1.0.2"
+version: "1.0.3"
 domain: "engineering"
 description: "Independent review agent — reviews a diff in a fresh context for correctness, security, and standards, and returns a severity-ranked report."
 
