@@ -2,8 +2,8 @@
 
 | Field       | Value      |
 | ----------- | ---------- |
-| Status      | Draft      |
-| Approved by | Pending    |
+| Status      | Approved   |
+| Approved by | jsmellie   |
 | Created     | 2027-01-01 |
 
 ## Goal
