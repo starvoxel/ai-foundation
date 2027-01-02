@@ -4,7 +4,7 @@ description: Independent review agent — reviews a diff in a fresh context for
   correctness, security, and standards, and returns a severity-ranked report.
 tools: Read, Grep, Glob, Bash, Skill,
   mcp__claude-code-remote__read_documentation,
-  mcp__claude-code-remote__get_session
+  mcp__claude-code-remote__get_session, mcp__ccd_session_mgmt__get_session
 skills:
   - code-review
   - ai-component-review
