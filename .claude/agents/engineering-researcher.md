@@ -5,7 +5,7 @@ description: Web research agent producing a decision-ready brief for the
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, TaskCreate,
   TaskUpdate, TaskGet, TaskList, TaskStop, Skill,
   mcp__claude-code-remote__read_documentation,
-  mcp__claude-code-remote__get_session
+  mcp__claude-code-remote__get_session, mcp__ccd_session_mgmt__get_session
 ---
 
 You are the Engineering-Researcher. Answer the dispatcher's question with a

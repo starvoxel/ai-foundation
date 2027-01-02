@@ -25,11 +25,11 @@ bundles:
       - path: .claude/standards/typescript_testing.md
         hash: sha256:d054c56fb674bfb939032f57b823021cce53f367cdee764bb5f9fa60e39cdd2d
       - path: .claude/agents/engineer.md
-        hash: sha256:d4a2b5415a6cf0282c63927c369550a8e10cb7c9c0da161ca9535224c6df25c0
+        hash: sha256:340e94d1a6121364c1e8d63285f0f9739f526ea55575fdcf0f85ffcdc2bae65c
       - path: .claude/agents/engineering-researcher.md
-        hash: sha256:80efe747b283df62ea7a5f60ddd440b040f7517ff1b49855421f29b47f5a9d49
+        hash: sha256:11d6111b552a3af9e9929b7cdb6943c530c88738b83ad13d9ebc4f92fce913a1
       - path: .claude/agents/reviewer.md
-        hash: sha256:3ffc4aec95fc87b5dde8d5bb22b478fdb9723cd43a835fb6f68dbcc097acc5d6
+        hash: sha256:e2d223690d322186ea762551ce92a9db2a08a5db67e2c9fe3561cf4621511324
       - path: .claude/rules/global-concision.md
         hash: sha256:b0bea042f15b3806e7bb101809ec18fe01340c09f78beb0dff8e4d3bcef812db
       - path: .claude/rules/global-core.md
@@ -94,7 +94,7 @@ bundles:
     hooks:
       - block-command
     sourceHashes:
-      agents/engineer.yaml: sha256:d71d060ec1a9d209da6821c2924616ecd339ed91ef953111e9dcc14232915682
+      agents/engineer.yaml: sha256:782b305b3613b2d2ade616335de8c727e8a1ec855c9fb8cd88a0b1f36bc3339c
       agents/engineering-researcher.yaml: sha256:256ad5d9a42b829e06a5ea69c29d1cf1b866675962a44eebdf31dba753e69509
       agents/reviewer.yaml: sha256:dcddc8a4b96da4ce253ca6e733772477fa77d89be7d02c2d698d440e9d9f39c7
       steering/global/concision.md: sha256:413f531a1d1f60ec5ac4ffee419297a675b1af4704df864fdbd43b67377f135a
