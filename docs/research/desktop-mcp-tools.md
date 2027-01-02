@@ -268,6 +268,15 @@ Same conditions as above.
 | `start_session` | Cloud form of the proposal: a card to start | `title`, `prompt`, `background`, `context`, `host`, `initiation`, `preset`, `proposal_id`, `repository`, `target`; no `permission_mode` | not run     | no             | yes  | yes (held) | `own_initiative`: "Nothing started: a card is showing"                                                             | tested |
 | `dismiss_task`  | Withdraws an unstarted proposal             | `task_id`*, `reason`                                                                                                                    | not run     | no             | yes  | yes (held) | Unstarted card withdrawn. Started one: "no longer pending, so there is nothing to withdraw... Nothing was changed" | tested |
 
+### Cloud session notes
+
+- Prompt values are the human's report of dialogs, asked after each group of calls. The local transcript logged the mode as `default`; the mode selector showed Accept edits.
+- `m1-probe-sub` listed the same 37 `claude-code-remote` tools, `spawn_task` and `dismiss_task`, plus a deferred `start_session`. Its read-only calls had the same outcomes as the main agent's.
+- The `fire_trigger` prompt arrived as a new message after the turn ended, although the task had been deleted by then.
+- `update_environment`, `create_environment` and `switch_environment` were meant to be denied and were allowed, so their deny path is untested.
+- `ai-git` resolved its token and signing key in this session, and its commits were signed and pushed. Local signature verification failed: `gpg.ssh.allowedSignersFile` is not configured.
+- Every tool named by the plan's `_cloud` groups was present. These cloud tools are in no group in the plan or `lib/constants.js`: `archive_session`, `unarchive_session`, `get_environment`, `list_environments`, `create_environment`, `update_environment`, `switch_environment`, `confirm_repository_trust`, `list_computer_folders`, `request_computer_folder`, `offer_new_repository`, `request_credential`, `resolve_project_session`.
+
 ## Use cases (milestone 1)
 
 | Use case                                                                      | Result                                                                                                                                                                                            |
