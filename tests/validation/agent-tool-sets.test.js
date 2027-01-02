@@ -223,6 +223,15 @@ describe('observed Desktop tools', () => {
     }
     assert.equal(servers, 18);
     assert.deepEqual(missing, []);
+
+    // Cloud tools are recorded per call rather than in the observed table.
+    const cloud = doc.split('### claude-code-remote (cloud session)')[1].split('\n### ')[0];
+    const cloudTools = [...cloud.matchAll(/^\| `(\w+)`/gm)].map((m) => m[1]);
+    assert.equal(cloudTools.length, 37);
+    assert.deepEqual(
+      cloudTools.filter((tool) => !mapped.has(`mcp__claude-code-remote__${tool}`)),
+      [],
+    );
   });
 });
 
