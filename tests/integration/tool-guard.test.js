@@ -58,6 +58,24 @@ describe('guard cli', () => {
     });
   }
 
+  it('still rejects after install into a CommonJS project', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'aif-guard-cjs-'));
+    const { log } = console;
+    try {
+      mkdirSync(join(dir, '.git'));
+      writeFileSync(join(dir, 'package.json'), '{ "type": "commonjs" }');
+      console.log = () => {};
+      const args = { bundle: 'engineering', harness: 'claude', scope: 'project' };
+      assert.equal(runInstall({ args, positional: [] }, REPO, dir), 0);
+      const installed = join(dir, '.claude', 'scripts', 'tool-guard', 'cli.js');
+      assert.equal(run(installed, payload('git push')).status, 2);
+      assert.equal(run(installed, payload('npm test')).status, 0);
+    } finally {
+      console.log = log;
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('fails closed when the shared parser is missing', () => {
     const dir = mkdtempSync(join(tmpdir(), 'aif-guard-'));
     try {
@@ -112,9 +130,44 @@ describe('guard install at project scope', () => {
     assert.ok(!existsSync(join(project, '.claude', 'scripts', 'tool-guard')));
   });
 
-  it('fails without touching a settings file it cannot read', () => {
+  for (const [label, text] of [
+    ['broken JSON', '{ broken'],
+    ['a non-list ask', '{"permissions":{"ask":"x"}}'],
+  ]) {
+    it(`installs nothing over ${label}`, () => {
+      writeFileSync(settingsFile(), text);
+      assert.equal(install(), 1);
+      assert.equal(readFileSync(settingsFile(), 'utf8'), text);
+      assert.ok(!existsSync(join(project, '.claude', 'agents')));
+    });
+  }
+
+  it('accepts a byte-order mark', () => {
+    writeFileSync(settingsFile(), '\uFEFF{"model":"m"}');
+    assert.equal(install(), 0);
+    assert.equal(settings().model, 'm');
+  });
+
+  it('uninstalls nothing while the settings file cannot be read', () => {
+    assert.equal(install(), 0);
     writeFileSync(settingsFile(), '{ broken');
-    assert.equal(install(), 1);
-    assert.equal(readFileSync(settingsFile(), 'utf8'), '{ broken');
+    assert.equal(uninstall(), 1);
+    assert.ok(existsSync(join(project, '.claude', 'agents', 'engineer.md')));
+  });
+
+  it('is reported by --check when a rule is deleted', () => {
+    assert.equal(install(), 0);
+    const edited = settings();
+    delete edited.permissions.deny;
+    writeFileSync(settingsFile(), JSON.stringify(edited));
+    const lines = [];
+    const { log, error } = console;
+    console.log = console.error = (line) => lines.push(String(line));
+    try {
+      runInstall({ args: { scope: 'project', check: true }, positional: [] }, REPO, project);
+    } finally {
+      Object.assign(console, { log, error });
+    }
+    assert.match(lines.join('\n'), /set_auto_merge/);
   });
 });

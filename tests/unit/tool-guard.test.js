@@ -64,6 +64,8 @@ describe('guard: run_in_terminal', () => {
     '& git status',
     'git.exe status',
     'GIT status',
+    '@git status',
+    'g^it status',
     'cmd /c git status',
     'powershell -c "git status"',
     'C:\\Git\\bin\\git.exe status',
