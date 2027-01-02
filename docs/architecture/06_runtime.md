@@ -61,9 +61,10 @@ still needs it.
 (`resolveBundle()` / `resolveServersFromAgents()`, §5.01). Hook usage is detected
 where agent YAML is already parsed, in `base.js`'s `installAgents()` loop, via an
 optional harness-supplied `detectSharedResource(agent)` predicate — `claude.js`
-returns `'block-command'` when an agent's `blocked_commands` is non-empty; `kiro.js`
-has no detector, since it embeds `blocked_commands` directly into each agent's own
-JSON and needs no shared external asset.
+returns the names an agent needs (`block-command` for `blocked_commands`, plus
+`tool-guard` for a guarded Desktop tool); `kiro.js` has no detector, since it embeds
+`blocked_commands` in each agent's JSON and needs no shared external asset. Releasing
+`tool-guard` also removes the settings rules it added (§5.02).
 
 ## Install scope
 

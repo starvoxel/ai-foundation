@@ -68,6 +68,7 @@ export const CLAUDE_GROUP_CLUSTERS = {
     'mcp__ccd_pr__get_status',
     'mcp__ccd_pr__bind_pr',
     'mcp__ccd_pr__unbind_pr',
+    'mcp__ccd_pr__set_monitor',
     'ReadNotifications',
   ],
   pr_auto_archive: ['mcp__ccd_pr__set_monitor'],
@@ -266,5 +267,6 @@ export const CLAUDE_GROUP_CLUSTERS = {
 
 /** Native names deliberately held by two groups: a restricted one and a broader one. */
 export const SHARED_MEMBERS = {
+  mcp__ccd_pr__set_monitor: ['pr_auto_archive', 'pr_follow_through'],
   mcp__ccd_session__start_session: ['session_start_desktop', 'task_proposal'],
 };

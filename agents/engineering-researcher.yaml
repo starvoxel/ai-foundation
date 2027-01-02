@@ -1,6 +1,6 @@
 ---
 name: "engineering-researcher"
-version: "0.5.3"
+version: "0.5.4"
 domain: "engineering"
 description: "Web research agent producing a decision-ready brief for the engineer agent or the human — the only agent with web access."
 
