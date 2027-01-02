@@ -13,6 +13,17 @@
 
 export const LABEL = 'mermaid-version';
 
+/** The others make it a high severity finding, so `skill/findings` picks it up early. */
+export const ISSUE_LABELS = [LABEL, 'finding', 'severity:high', 'source:scan'];
+
+/** The header `skill/findings` reads from a finding's body. */
+const FINDING_HEADER = [
+  'files: lib/diagrams/version.json, lib/diagrams/package.json',
+  "rule: the recorded Mermaid version matches GitHub's",
+  'source: scan',
+  'effort: M',
+];
+
 const MENTION = /^@[A-Za-z0-9-]+(\/[A-Za-z0-9_.-]+)?$/;
 
 /**
@@ -49,6 +60,8 @@ export function planIssue({ expected, actual, issue, runUrl, mentions = [] }) {
   const title = `GitHub now renders Mermaid ${actual} (recorded: ${expected})`;
   if (issue?.title === title) return { action: 'none' };
   const body = [
+    ...FINDING_HEADER,
+    '',
     `GitHub renders Mermaid **${actual}**; \`lib/diagrams/version.json\` records **${expected}**.`,
     '',
     'Anything calibrated against the recorded version, such as generated `themeCSS` offsets, may now draw wrongly. Check it against the new version, then update `version.json` and the `mermaid` version in `lib/diagrams/package.json`.',

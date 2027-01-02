@@ -13,6 +13,7 @@ import {
   parseVersion,
   planIssue,
 } from '../../.github/scripts/mermaid-version-logic.mjs';
+import { buildMap } from '../../skills/findings/scripts/findings.js';
 import { createApi, run } from '../../.github/scripts/mermaid-version.mjs';
 
 const env = { GITHUB_REPOSITORY: 'o/r', PROBE_URL: 'https://example.test/probe' };
@@ -51,7 +52,16 @@ test('a changed version opens a labelled issue', async () => {
   const { action, writes } = await check('13.0.0');
   assert.equal(action, 'open');
   assert.equal(writes[0].method, 'POST');
-  assert.deepEqual(writes[0].body.labels, ['mermaid-version']);
+  assert.deepEqual(writes[0].body.labels, [
+    'mermaid-version',
+    'finding',
+    'severity:high',
+    'source:scan',
+  ]);
+  // Read back the way `skill/findings` reads it.
+  const map = buildMap([{ number: 7, state: 'open', ...writes[0].body }]);
+  const [found] = map['lib/diagrams/version.json'];
+  assert.deepEqual([found.severity, found.effort, found.source], ['high', 'M', 'scan']);
   assert.match(writes[0].body.title, /13\.0\.0.*12\.4\.1/);
 });
 

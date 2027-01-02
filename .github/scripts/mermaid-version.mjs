@@ -23,7 +23,13 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { LABEL, parseMentions, parseVersion, planIssue } from './mermaid-version-logic.mjs';
+import {
+  ISSUE_LABELS,
+  LABEL,
+  parseMentions,
+  parseVersion,
+  planIssue,
+} from './mermaid-version-logic.mjs';
 
 const API = 'https://api.github.com';
 const RECORDED = new URL('../../lib/diagrams/version.json', import.meta.url);
@@ -112,7 +118,7 @@ export async function run({
     mentions,
   });
   if (plan.action === 'open') {
-    await api('POST', issues, { title: plan.title, body: plan.body, labels: [LABEL] });
+    await api('POST', issues, { title: plan.title, body: plan.body, labels: ISSUE_LABELS });
   } else if (plan.action === 'update') {
     // Comment first: a new title marks the version as handled, so a failed ping must come before it.
     if (plan.comment)
