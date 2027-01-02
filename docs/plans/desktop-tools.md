@@ -17,7 +17,7 @@ Add every Desktop built-in tool observed in [`docs/research/desktop-mcp-tools.md
 
 ## Approach
 
-Behavior cited as observed comes from the [spike results](../research/desktop-tools-spike.md): one local Windows session in `auto` mode, probing through subagents.
+Behavior cited as observed comes from the [tool research](../research/desktop-mcp-tools.md): one local Windows session in `auto` mode, probing through subagents.
 
 Groups are named for a capability and reuse an existing group where it matches. Tiers are from [`tool-tiers-and-harness-parity.md`](../research/tool-tiers-and-harness-parity.md), extended here to Desktop.
 
@@ -111,7 +111,7 @@ These cover every agent in the scope, the human's plain sessions included.
 
 - Scope: every call in every group in this plan, `_desktop` and `_cloud`, granted or not
 - Method: each call's behavior comes from a live test or online research (through the researcher agent), and the finding says which. Destructive calls run only against throwaway sessions, tasks, worktrees and settings; one that cannot be run safely is researched and marked untested
-- Done so far: allowlist, wildcard, hook rejection from a subagent, `start_session` and `set_monitor` schemas ([`desktop-tools-spike.md`](../research/desktop-tools-spike.md))
+- Done so far: allowlist, wildcard, hook rejection from a subagent, `start_session` and `set_monitor` schemas ([`desktop-mcp-tools.md`](../research/desktop-mcp-tools.md))
 - Every group: one record per call with what it does, its parameters, whether it prompts in `auto` and default mode, and whether a main agent and a subagent can call it
 - Use cases, validated with throwaway hooks and settings rules (the real ones come in milestone 3):
   - A hook `ask` and a settings `ask` rule each prompt in `auto` mode, and denying stops the call
