@@ -15,9 +15,9 @@ Cloud calls tested 2027-01-02. Fetched and tested 2027-01-01: Desktop 20.12914.0
 - `set_session_connector_enabled` changes the whole account, not one session.
 - `open_terminal_tab`, `request_directory` and `change_directory` prompted in `auto` mode with no rule asking.
 - Approving "always" saved allow rules to `.claude/settings.local.json`, which silences later prompts.
-- In a cloud session, `claude-code-remote` calls that change something prompted in Accept edits mode, and reads did not, except a first `get_environment`. `send_later`, PR subscribe and unsubscribe, and `register_repo_root` changed state with no dialog. Denying a dialog stopped the call.
+- In a cloud session, `claude-code-remote` calls that change something prompted in Accept edits mode, and reads did not, except a first `get_environment` and possibly `get_trigger`. No cloud call was run in `auto` or default mode. `send_later`, PR subscribe and unsubscribe, and `register_repo_root` changed state with no dialog. Denying a dialog stopped the call.
 - `switch_environment` can be one-way: a session cannot move back to an environment with a wildcard or unrestricted network.
-- `spawn_task` is absent locally and present in cloud sessions. `dismiss_task` withdraws only an unstarted proposal.
+- `spawn_task` is absent locally and present in cloud sessions, which also have a `start_session` without `permission_mode`. `dismiss_task` withdraws only an unstarted proposal.
 - A session moved to the cloud reported `ai-git` token and signing key unresolved. In `auto` mode `move_to_cloud` was once blocked until the human gave permission.
 - When the app rewrites a call's input after `auto` mode reviewed it (`set_session_output_style`, `archive_session`), the call is rejected once with the exact input to resend.
 
@@ -54,7 +54,7 @@ Also present, not Desktop-specific: `claude-artifacts` (42 tools), `claude-code-
 
 ## Call records
 
-Prompt values are `yes`, `no` or `not run`; Main and Sub say whether a main agent and a subagent can call it. \* marks a required parameter.
+Prompt values are `yes`, `no` or `not run`; Main and Sub say whether a main agent and a subagent can call it. In the local tables a `Sub` `yes` means the subagent called the read-only tools and only loaded the rest. Most calls that change something have `Prompt default` `not run`: default mode repeated only the read-only calls and the prompted or ruled ones. \* marks a required parameter.
 
 ### ccd_session_mgmt
 
@@ -477,7 +477,7 @@ Keys are those above; [M1] is the live run.
 
 - Per-tool prompting for the three browser and computer servers is undocumented; only a live run settles it. Claude in Chrome in Desktop default mode is the biggest gap.
 - Unofficial schemas (L) should be checked against the schemas the session itself loads, which needs no calls.
-- For the plan: `create_scheduled_task` may save a task in the session's Auto or Bypass mode, and its prompt "may or may not appear" (L). That bears on `scheduled_run_desktop` being "prompted".
+- For the plan: L says `create_scheduled_task` may save a task in the session's Auto or Bypass mode (the live run saw no mode saved), and that its prompt "may or may not appear". That bears on `scheduled_run_desktop` being "prompted".
 
 ## Follow-up: official docs search
 
