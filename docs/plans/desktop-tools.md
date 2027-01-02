@@ -40,7 +40,7 @@ A group may grant a tool in a restricted form, enforced by the guard, while a br
 | `file_view`                 | T1     | `ccd_view` `show_pane`, `close_pane`, `get_layout`; `ccd_host` `open_in_editor`, `reveal_path`                                                                                 | engineer                       |
 | `app_layout`                | T1     | `ccd_sidebar` (all); `ccd_window` `close_split`, `get_window_layout`, `set_sidebar_collapsed`; `ccd_view` `set_transcript_view`                                                | engineer                       |
 | `app_widgets`               | T1     | `visualize` (all), `ccd_session` `read_app_message`, `read_widget_context`                                                                                                     | engineer                       |
-| `app_info`                  | T2     | `get_usage`, `get_storage_usage`, `session_connectors_status`, `get_settings`, `list_start_targets`, `request_keep_awake`, `mcp-registry` (all)                                | engineer                       |
+| `app_info_desktop`          | T2     | `get_usage`, `get_storage_usage`, `session_connectors_status`, `get_settings`, `list_start_targets`, `request_keep_awake`, `mcp-registry` (all)                                | engineer                       |
 | `terminal_read`             | T2     | `terminal` `list_terminal_tabs`, `read_terminal`                                                                                                                               | engineer                       |
 | `scheduled_read_desktop`    | T2     | `scheduled-tasks` `list_scheduled_tasks`, `list_task_runs`                                                                                                                     | engineer                       |
 | `cloud_move`                | T3     | `move_to_cloud` (prompted by the `ask` rule)                                                                                                                                   | engineer                       |
@@ -62,17 +62,18 @@ A group may grant a tool in a restricted form, enforced by the guard, while a br
 | `pr_auto_archive`         | T5      | `set_monitor`, unrestricted (allows `auto_archive_on_close`)                                                                       |
 | `pr_automation`           | T5      | `set_auto_merge`                                                                                                                   |
 | `session_cleanup`         | T5      | `delete_session`, `clear_session`, `detach_session`; `discard_kept_worktree`                                                       |
-| `session_follow_up_cloud` | T0, T3  | cloud `list_sessions`, `list_events`, `get_event`, `send_message`                                                                  |
+| `session_follow_up_cloud` | T0, T3  | cloud `list_sessions`, `list_events`, `get_event`, `send_message`, `resolve_project_session`                                       |
 | `session_start_desktop`   | T3      | `start_session`, unrestricted: proposals pass, anything else is prompted                                                           |
 | `session_start_cloud`     | T3      | cloud `create_session` (starts at once; it cannot only propose)                                                                    |
 | `session_settings_cloud`  | T3      | cloud `set_session_title`, `set_session_tags`, `unarchive_session`                                                                 |
 | `session_retire_cloud`    | T5      | cloud `interrupt_session`, `archive_session`                                                                                       |
-| `repo_scope_cloud`        | T4      | cloud `add_repo`, `register_repo_root`                                                                                             |
+| `repo_scope_cloud`        | T4      | cloud `add_repo`, `register_repo_root`, `offer_new_repository`, `list_computer_folders`, `request_computer_folder`                 |
 | `scheduled_read_cloud`    | T2      | cloud `get_trigger`, `list_triggers`                                                                                               |
 | `scheduled_run_cloud`     | T5      | cloud `create_trigger`, `fire_trigger`, `watch_url`                                                                                |
 | `scheduled_edit_cloud`    | T5      | cloud `update_trigger`, `delete_trigger`, `unwatch_url`                                                                            |
-
-Cloud tools in no group, out of scope: `get_environment`, `list_environments`, `create_environment`, `update_environment`, `switch_environment`, `confirm_repository_trust`, `list_computer_folders`, `request_computer_folder`, `offer_new_repository`, `request_credential`, `resolve_project_session`.
+| `app_info_cloud`          | T2      | cloud `get_environment`, `list_environments`                                                                                       |
+| `environment_edit_cloud`  | T4      | cloud `create_environment`, `update_environment`, `switch_environment`                                                             |
+| `access_grant_cloud`      | T4      | cloud `confirm_repository_trust`, `request_credential`                                                                             |
 
 The web-access test in `tests/validation/agent-tool-sets.test.js` extends to `browser`, which only the researcher could ever hold, and to `computer_use`, which no agent may hold: it amounts to shell access.
 
