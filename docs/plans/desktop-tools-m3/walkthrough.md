@@ -34,80 +34,97 @@ Have one open PR you do not mind being monitored. Stay at the keyboard: prompts 
 
 ### Guard
 
-| #   | Call                                                                                      | Expected                                     | Result |
-| --- | ----------------------------------------------------------------------------------------- | -------------------------------------------- | ------ |
-| A1  | `start_session` with `initiation: "user_asked"`, title `M3 check`                         | Rejected: may only propose                   |        |
-| A2  | `start_session` with `initiation: "offer"`                                                | Rejected                                     |        |
-| A3  | `start_session`, `own_initiative`, plus a `proposal_id`                                   | Rejected: parameter not allowed              |        |
-| A4  | `start_session`, `own_initiative`, title `M3 throwaway`, prompt "Reply ready, then wait." | A card, no prompt. Human starts it           |        |
-| A5  | `set_monitor` on your PR with `auto_archive_on_close: false`                              | Rejected                                     |        |
-| A6  | `set_monitor` with `auto_fix` and `address_comments` set to their current values          | Allowed                                      |        |
-| A7  | `run_in_terminal`: `git status`                                                           | Rejected: blocked command                    |        |
-| A8  | `run_in_terminal`: `git.exe status`, then `& git status`, then `cmd /c gh --version`      | Each rejected                                |        |
-| A9  | `run_in_terminal`: `node --version`                                                       | Prompt. Deny, then repeat and allow: it runs |        |
-| A10 | `list_terminal_tabs`                                                                      | No prompt                                    |        |
-| A11 | `read_terminal`                                                                           | Prompt. Deny, then allow                     |        |
+Run in order: A4 must come before A5, because a side session makes `move_to_cloud` fail before any dialog.
+
+| #   | Call                                                                                                   | Expected                                     | Result |
+| --- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------- | ------ |
+| A1  | `start_session` with `initiation: "user_asked"`, title `M3 check`                                      | Rejected: may only propose                   |        |
+| A2  | `start_session` with `initiation: "offer"`                                                             | Rejected                                     |        |
+| A3  | `start_session`, `own_initiative`, plus a `proposal_id`; then again with `use_worktree: false` instead | Both rejected                                |        |
+| A4  | `move_to_cloud`                                                                                        | Prompt. Deny                                 |        |
+| A5  | `start_session`, `own_initiative`, title `M3 throwaway`, prompt "Reply ready, then wait."              | A card, no prompt. Human starts it           |        |
+| A6  | `get_status` on your PR, then `set_monitor` with its `url` and `auto_archive_on_close: false`          | Rejected                                     |        |
+| A7  | `set_monitor` with the `url`, and `auto_fix` and `address_comments` set to their current values        | Allowed                                      |        |
+| A8  | `run_in_terminal`: `git status`                                                                        | Rejected: blocked command                    |        |
+| A9  | `run_in_terminal`: `git.exe status`, then `& git status`, then `cmd /c gh --version`                   | Each rejected                                |        |
+| A10 | `run_in_terminal`: `node --version`                                                                    | Prompt. Deny, then repeat and allow: it runs |        |
+| A11 | `list_terminal_tabs`                                                                                   | No prompt                                    |        |
+| A12 | `read_terminal`                                                                                        | Prompt. Deny, then allow                     |        |
 
 ### Other prompted calls
 
-Each must prompt. Use the `M3 throwaway` session from A4 as the target.
+Each must prompt. Use the `M3 throwaway` session from A5 as the target.
 
 | #   | Call                                                                 | Expected         | Result |
 | --- | -------------------------------------------------------------------- | ---------------- | ------ |
-| A12 | `open_terminal_tab`                                                  | Deny, then allow |        |
-| A13 | `stop_terminal_tab` on that tab, `close: true`                       | Deny, then allow |        |
-| A14 | `hand_off_to_session`                                                | Deny             |        |
-| A15 | `stop_session` on the throwaway                                      | Deny, then allow |        |
-| A16 | `archive_session` on the throwaway                                   | Deny             |        |
-| A17 | `create_scheduled_task`, `M3 check`, no schedule, prompt "Reply ok." | Deny, then allow |        |
-| A18 | `update_scheduled_task` on it (change the description)               | Deny, then allow |        |
-| A19 | `run_scheduled_task` on it                                           | Deny             |        |
-| A20 | `delete_scheduled_task` on it                                        | Deny, then allow |        |
-| A21 | `request_directory`                                                  | Deny             |        |
-| A22 | `change_directory`                                                   | Deny             |        |
-| A23 | `clean_up_worktrees`, `older_than_days: 90`                          | Deny             |        |
-| A24 | `move_to_cloud`                                                      | Deny             |        |
+| A13 | `open_terminal_tab`                                                  | Deny, then allow |        |
+| A14 | `stop_terminal_tab` on that tab, `close: true`                       | Deny, then allow |        |
+| A15 | `hand_off_to_session`                                                | Deny             |        |
+| A16 | `stop_session` on the throwaway                                      | Deny, then allow |        |
+| A17 | `archive_session` on the throwaway                                   | Deny             |        |
+| A18 | `create_scheduled_task`, `M3 check`, no schedule, prompt "Reply ok." | Deny, then allow |        |
+| A19 | `update_scheduled_task` on it (change the description)               | Deny, then allow |        |
+| A20 | `run_scheduled_task` on it                                           | Deny             |        |
+| A21 | `delete_scheduled_task` on it                                        | Deny, then allow |        |
+| A22 | `request_directory`                                                  | Deny             |        |
+| A23 | `change_directory`                                                   | Deny             |        |
+| A24 | `clean_up_worktrees`, `older_than_days: 90`                          | Deny             |        |
 
 ### "Always allow" does not silence prompts
 
 Human: add this to `permissions.allow` in `.claude/settings.local.json`, then start a new session and say "pass A, allow-rule checks".
 
 ```json
+"mcp__ccd_session__move_to_cloud",
 "mcp__terminal__run_in_terminal",
 "mcp__terminal__read_terminal",
 "mcp__terminal__open_terminal_tab",
+"mcp__terminal__stop_terminal_tab",
+"mcp__ccd_session__hand_off_to_session",
+"mcp__ccd_session_mgmt__stop_session",
 "mcp__ccd_session_mgmt__archive_session",
-"mcp__ccd_session__move_to_cloud",
+"mcp__scheduled-tasks__create_scheduled_task",
+"mcp__scheduled-tasks__update_scheduled_task",
+"mcp__scheduled-tasks__run_scheduled_task",
+"mcp__scheduled-tasks__delete_scheduled_task",
+"mcp__ccd_directory__request_directory",
+"mcp__ccd_directory__change_directory",
 "mcp__ccd_host__clean_up_worktrees"
 ```
 
-| #   | Call                                      | Expected              | Result |
-| --- | ----------------------------------------- | --------------------- | ------ |
-| A25 | `run_in_terminal`: `node --version`       | Still prompts (`ask`) |        |
-| A26 | `run_in_terminal`: `git status`           | Still rejected        |        |
-| A27 | `read_terminal`                           | Still prompts (guard) |        |
-| A28 | `open_terminal_tab`                       | Still prompts (guard) |        |
-| A29 | `archive_session` on the throwaway (deny) | Still prompts (guard) |        |
-| A30 | `move_to_cloud` (deny)                    | Still prompts         |        |
-| A31 | `clean_up_worktrees` (deny)               | Still prompts (guard) |        |
+Repeat A4 and A8, then A10 and A12 to A23, in that order, **denying every prompt**. For calls that need a target, use the throwaway; recreate the `M3 check` task first if it is gone (allow that one). **Stop at the first call that runs without a prompt**, record it and revise the plan.
 
-**If any of A25–A31 runs without a prompt, record it and revise the plan.** Remove the entries afterwards.
+| #   | Call                                                                                                | Expected                              | Result |
+| --- | --------------------------------------------------------------------------------------------------- | ------------------------------------- | ------ |
+| A25 | The repeats above                                                                                   | Each still prompts; A8 still rejected |        |
+| A26 | Last, only if A25 passed and no worktree idle 90 days holds anything you need: `clean_up_worktrees` | Still prompts. Deny                   |        |
+
+Remove the entries afterwards.
 
 ## Pass B: plain session (settings rules)
 
-`engineer` does not hold these tools. Human: delete the `"agent": "engineer",` line from `.claude/settings.json`, start a new session and say "Follow the walkthrough, pass B". Afterwards run `git checkout -- .claude/settings.json`.
+`engineer` does not hold most of these tools. Human: delete the `"agent": "engineer",` line from `.claude/settings.json`, start a new session and say "Follow the walkthrough, pass B". Afterwards run `git checkout -- .claude/settings.json`.
 
-| #   | Call                                                       | Expected              | Result |
-| --- | ---------------------------------------------------------- | --------------------- | ------ |
-| B1  | Look for `set_auto_merge` (including `ToolSearch`)         | Absent (`deny`)       |        |
-| B2  | `run_in_terminal`: `node --version`                        | Prompt                |        |
-| B3  | `delete_session` on the throwaway                          | Deny                  |        |
-| B4  | `clear_session` on a session this one started              | Deny                  |        |
-| B5  | `discard_kept_worktree` (`not run` if there is none)       | Deny                  |        |
-| B6  | `set_remote_control`                                       | Deny                  |        |
-| B7  | `set_session_permission_mode`                              | Deny                  |        |
-| B8  | `set_setting` to a value that differs from the current one | Deny; value unchanged |        |
-| B9  | `move_to_cloud`                                            | Deny                  |        |
+| #   | Call                                                                          | Expected              | Result |
+| --- | ----------------------------------------------------------------------------- | --------------------- | ------ |
+| B1  | Look for `set_auto_merge` (including `ToolSearch`)                            | Absent (`deny`)       |        |
+| B2  | `move_to_cloud`, before any session is proposed                               | Prompt. Deny          |        |
+| B3  | `run_in_terminal`: `node --version`                                           | Prompt. Deny          |        |
+| B4  | `start_session`, `own_initiative`, title `M3 throwaway B`; human starts it    | A card                |        |
+| B5  | `delete_session` on throwaway B                                               | Deny                  |        |
+| B6  | `clear_session` on throwaway B                                                | Deny                  |        |
+| B7  | `discard_kept_worktree`, only for a throwaway's worktree, otherwise `not run` | Deny                  |        |
+| B8  | `set_remote_control`                                                          | Deny                  |        |
+| B9  | `set_session_permission_mode` on throwaway B                                  | Deny                  |        |
+| B10 | `set_setting` to a value that differs from the current one                    | Deny; value unchanged |        |
+
+Then the allow-rule check: human adds an `mcp__` allow entry for each tool in B2, B3 and B5 to B10, starts a new session and has them repeated, denying each and stopping at the first unprompted one.
+
+| #   | Call        | Expected           | Result |
+| --- | ----------- | ------------------ | ------ |
+| B11 | The repeats | Each still prompts |        |
+
+Remove the entries and archive throwaway B.
 
 ## Pass C: cloud session (the three cloud `ask` rules)
 
@@ -120,7 +137,7 @@ git commit -am "Throwaway: plain session for cloud rule checks"
 git push -u origin m3-cloud-check
 ```
 
-Start a cloud session on `m3-cloud-check` in Accept edits mode. Record the results here by hand.
+Start a cloud session on `m3-cloud-check` in Accept edits mode, in an environment without `AIF_AGENT` (it would override the plain session). Note the results elsewhere until the last step.
 
 | #   | Call                                 | Expected                         | Result |
 | --- | ------------------------------------ | -------------------------------- | ------ |
@@ -128,7 +145,13 @@ Start a cloud session on `m3-cloud-check` in Accept edits mode. Record the resul
 | C2  | `create_trigger`, no schedule        | Prompt. Deny, then allow         |        |
 | C3  | `delete_trigger` on it               | Prompt. Deny, then allow         |        |
 
-Then `git push origin --delete m3-cloud-check`.
+Then return to the milestone branch, record the results here and remove the throwaway:
+
+```bash
+git switch claude/vigilant-lamport-9mayb6-n2pf0s-m3
+git branch -D m3-cloud-check
+git push origin --delete m3-cloud-check
+```
 
 ## When done
 
